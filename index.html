@@ -136,7 +136,19 @@ h3{font-size:14px;margin:6px 0 8px}
 
 /* Workspace */
 #wsw{position:relative;min-width:0;min-height:0;background:var(--ws);overflow:hidden}
+#wsw,#ws,#ws text,#tb,#lib,.cat-h,.li,.ws-bar,.ws-hud{-webkit-user-select:none;user-select:none}
 #ws{width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#ws text{pointer-events:none}
+.ctx-menu{
+  position:fixed;z-index:180;min-width:170px;background:var(--pm);border:1px solid var(--ln);
+  border-radius:11px;padding:4px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:2px;
+}
+.ctx-menu button{border:0;background:transparent;box-shadow:none;border-radius:7px;padding:6px 10px;justify-content:flex-start;font-size:12px;width:100%}
+.ctx-menu button:hover{background:var(--ln);border:0;box-shadow:none}
+.ctx-menu button.danger{color:var(--er)}
+.ctx-menu button.danger:hover{background:rgba(209,77,61,.14)}
+.ctx-menu hr{border:0;border-top:1px solid var(--ln2);margin:3px 6px}
 #ws.wiring{cursor:crosshair}
 #ws.panning{cursor:grabbing}
 #ws.nailmode{cursor:copy}
@@ -2561,14 +2573,75 @@ function pinNear(p,rad=6.5){
 /* ==========================================================================
    POINTER INTERACTION (Click-to-nail bending, drag handles, move, pan, zoom)
    ========================================================================== */
-let drag=null,space=false;
-$('#ws').addEventListener('contextmenu',e=>{
+let drag=null,space=false,ctxEl=null;
+function closeCtx(){if(ctxEl){ctxEl.remove();ctxEl=null}}
+function showCtx(x,y,items){
+  closeCtx();
+  const m=document.createElement('div');m.className='ctx-menu';
+  items.forEach(it=>{
+    if(it==='sep'){m.append(document.createElement('hr'));return}
+    const b=document.createElement('button');
+    if(it.danger)b.className='danger';
+    b.textContent=it.l;
+    b.onclick=()=>{closeCtx();it.fn()};
+    m.append(b);
+  });
+  document.body.append(m);
+  const rc=m.getBoundingClientRect();
+  m.style.left=Math.min(x,window.innerWidth-rc.width-8)+'px';
+  m.style.top=Math.min(y,window.innerHeight-rc.height-8)+'px';
+  ctxEl=m;
+}
+window.addEventListener('mousedown',e=>{if(ctxEl&&!ctxEl.contains(e.target))closeCtx()});
+window.addEventListener('scroll',closeCtx,true);
+window.addEventListener('resize',closeCtx);
+
+$('#wsw').addEventListener('contextmenu',e=>{
+  e.preventDefault();e.stopPropagation();
   const nh=e.target.closest('.nail-h');
   if(nh){
-    e.preventDefault();
     const w=ST.wires.find(x=>x.id===nh.dataset.w);
     if(w){snap();w.pts.splice(+nh.dataset.ni,1);render()}
+    return;
   }
+  const p=toW(e.clientX,e.clientY);
+  const wrId=e.target.dataset.w;
+  if(wrId){
+    const w=ST.wires.find(x=>x.id===wrId);if(!w)return;
+    selW=w.id;sel.clear();render();
+    showCtx(e.clientX,e.clientY,[
+      {l:'+ Add nail bend',fn:()=>{snap();insertNailPoint(w,p[0],p[1]);render()}},
+      {l:'Flip bend direction',fn:()=>{snap();flipWireBend(w);render()}},
+      {l:'Reverse arrow dir',fn:()=>{snap();const t=w.a;w.a=w.b;w.b=t;w.pts=[...(w.pts||[])].reverse();w.dir=w.dir==='a2b'?'b2a':w.dir==='b2a'?'a2b':'a2b';render()}},
+      {l:'Straighten wire',fn:()=>{snap();w.pts=[];w.route='straight';render()}},
+      'sep',
+      {l:'Delete wire',danger:true,fn:()=>{snap();ST.wires=ST.wires.filter(x=>x!==w);selW=null;render()}}
+    ]);
+    return;
+  }
+  const cm_=e.target.closest('.comp');
+  if(cm_){
+    const id=cm_.dataset.id,c=ST.comps.find(x=>x.id===id);if(!c)return;
+    sel=new Set([id]);selW=null;render();
+    const r=REG[c.type],items=[
+      {l:'Rotate 90° (R)',fn:()=>act('rot')},
+      {l:'Duplicate (Ctrl+D)',fn:()=>act('dup')},
+      {l:'? Hint & Guide (H)',fn:()=>openHintModal(c.type)}
+    ];
+    if(!isBB(c.type)&&r.kind==='elec'&&ST.comps.some(x=>isBB(x.type))){
+      if(c.attachedBB)items.push({l:'Detach from breadboard',fn:()=>{snap();detachFromBB(c);render();toast('Detached from breadboard')}});
+      else items.push({l:'Attach to breadboard',fn:()=>{snap();const n=holeSnap([c]);render();toast(n?'Attached to breadboard!':'Move closer to a breadboard.')}});
+    }
+    items.push('sep',{l:'Delete '+c.name,danger:true,fn:()=>act('del')});
+    showCtx(e.clientX,e.clientY,items);
+    return;
+  }
+  showCtx(e.clientX,e.clientY,[
+    {l:'Beautify circuit (Alt+B)',fn:beautifyCircuit},
+    {l:'Fit to screen',fn:fitView},
+    {l:nailMode?'Exit Bend/Nail mode':'Enable Bend/Nail mode (B)',fn:()=>$('#nailBtn').click()},
+    {l:showPhotos?'Hide real photos':'Show real photos',fn:()=>$('#photoBtn').click()}
+  ]);
 });
 $('#ws').addEventListener('dblclick',e=>{
   const nh=e.target.closest('.nail-h');
@@ -2584,6 +2657,8 @@ $('#ws').addEventListener('dblclick',e=>{
   }
 });
 $('#ws').addEventListener('mousedown',e=>{
+  closeCtx();
+  try{const gs=window.getSelection&&window.getSelection();if(gs&&gs.removeAllRanges)gs.removeAllRanges()}catch(_){}
   if(e.button===2)return;
   const p=toW(e.clientX,e.clientY);
   if(space||e.button===1){drag={t:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};$('#ws').classList.add('panning');return}
@@ -3234,7 +3309,7 @@ const closeM=()=>{$('#modal').classList.add('hide');$('#modal>div').style.maxWid
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeM()};
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='t'){e.preventDefault();openTests();return}
-  if(e.key==='Escape'){closeM();if(wiring){wiring=null;$('#ws').classList.remove('wiring');drawOverlay();updateHud();updateWireBar()}if(nailMode){nailMode=false;$('#nailBtn').classList.remove('on');$('#ws').classList.remove('nailmode');updateHud();updateWireBar()}}
+  if(e.key==='Escape'){closeCtx();closeM();if(wiring){wiring=null;$('#ws').classList.remove('wiring');drawOverlay();updateHud();updateWireBar()}if(nailMode){nailMode=false;$('#nailBtn').classList.remove('on');$('#ws').classList.remove('nailmode');updateHud();updateWireBar()}}
   if($('#ed').classList.contains('hide'))return;
   const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest('.CodeMirror');
   const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey;
