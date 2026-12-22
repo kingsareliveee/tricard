@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TRICARD V3 — Design. Connect. Simulate. Innovate.</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 5L27 25H5Z' fill='none' stroke='%237565bc' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='5' r='3.5' fill='%237565bc'/%3E%3Ccircle cx='27' cy='25' r='3.5' fill='%239c8ee0'/%3E%3Ccircle cx='5' cy='25' r='3.5' fill='%231f938d'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237565bc'/%3E%3Cstop offset='.5' stop-color='%235b7fe6'/%3E%3Cstop offset='1' stop-color='%231f938d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 16L13 44M36 16L51 44M32 49H47M21 31H41M31 31V42L24 49H17' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='11' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='11' cy='49' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='53' cy='49' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,18 +31,25 @@ body{
 }
 [data-theme=dark] body{background:radial-gradient(960px 540px at 8% -6%,#282242,transparent),radial-gradient(820px 500px at 100% 0,#173134,transparent),var(--bg)}
 button,select,input,textarea{font:inherit;color:inherit}
+/* Subtle custom scrollbars for a polished pro CAD feel */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(117,101,188,.26);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(117,101,188,.48)}
+
 button{
-  background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:4px 9px;cursor:pointer;
-  transition:border-color .14s,background .14s,transform .08s;box-shadow:0 1px 2px rgba(45,38,75,.07);
-  font-size:12px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:4px 9px;cursor:pointer;
+  transition:border-color .14s,background .14s,transform .08s,box-shadow .14s;box-shadow:0 1px 3px rgba(45,38,75,.07);
+  font-size:12px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:500;
 }
-button:hover{border-color:var(--ac);background:var(--pm)}
+button:hover{border-color:var(--ac);background:var(--pm);box-shadow:0 2px 8px rgba(117,101,188,.14)}
 button:active{transform:translateY(1px)}
-button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.on{background:linear-gradient(135deg,var(--ac),var(--vi));color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(117,101,188,.28)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
-button.pri{background:linear-gradient(135deg,var(--ac),var(--vi));border:0;color:#fff;font-weight:600}
-button.run{background:var(--ok);color:#fff;border:0;font-weight:600}
-button.stop{background:var(--er);color:#fff;border:0;font-weight:600}
+button.pri{background:linear-gradient(135deg,var(--ac),#5b7fe6,var(--cy));border:0;color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(117,101,188,.28)}
+button.pri:hover{filter:brightness(1.06);box-shadow:0 5px 16px rgba(117,101,188,.36)}
+button.run{background:linear-gradient(135deg,#258c63,#35b384);color:#fff;border:0;font-weight:600;box-shadow:0 2px 10px rgba(47,143,103,.28)}
+button.stop{background:linear-gradient(135deg,#c94334,#e36355);color:#fff;border:0;font-weight:600;box-shadow:0 2px 10px rgba(209,77,61,.26)}
 button.danger{color:var(--er);border-color:rgba(209,77,61,.35)}
 button.danger:hover{background:rgba(209,77,61,.12);border-color:var(--er)}
 button.sm{padding:3px 7px;font-size:11px;border-radius:6px}
@@ -51,10 +58,10 @@ input[type=color]{padding:1px;width:32px;height:24px;cursor:pointer;border-radiu
 input[type=range]{padding:0;accent-color:var(--ac)}
 .hide{display:none!important}
 #loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:200;transition:opacity .35s}
-#loader svg{animation:sp 1.1s linear infinite}
+#loader .spin{animation:sp 1.1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
-@media(prefers-reduced-motion:reduce){#loader svg{animation:none}}
+@media(prefers-reduced-motion:reduce){#loader .spin{animation:none}}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;cursor:pointer;user-select:none}
 .logo small{font-weight:400;color:var(--mu);letter-spacing:0;font-size:11px}
 
@@ -67,19 +74,20 @@ input[type=range]{padding:0;accent-color:var(--ac)}
 }
 #dash header input{flex:1;max-width:420px}
 .wrap{padding:28px;max-width:1280px;margin:auto}
-h1{font-size:34px;margin:0 0 8px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--ac),var(--vi),var(--cy));-webkit-background-clip:text;color:transparent}
-h2{font-size:15px;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+h1{font-size:38px;margin:0 0 8px;letter-spacing:-.025em;font-weight:700;background:linear-gradient(95deg,var(--ac),#5b7fe6,var(--cy));-webkit-background-clip:text;color:transparent}
+h2{font-size:15px;margin:28px 0 12px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
 h3{font-size:14px;margin:6px 0 8px}
-.stats-bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
-.stat-chip{background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:8px 14px;font-size:12px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.stat-chip b{font-size:16px;display:block;color:var(--ac)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.stats-bar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.stat-chip{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:10px 16px;font-size:11.5px;min-width:116px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(45,38,75,.05);transition:transform .14s,border-color .14s}
+.stat-chip:hover{transform:translateY(-2px);border-color:var(--ac)}
+.stat-chip b{font-size:18px;display:block;color:var(--ac);margin-bottom:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:16px}
 .card{
-  background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:7px;
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 3px 14px rgba(45,38,75,.05);
-  transition:border-color .15s,transform .12s;
+  background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(45,38,75,.06);
+  transition:border-color .16s,transform .14s,box-shadow .16s;
 }
-.card:hover{border-color:var(--ac);transform:translateY(-1px)}
+.card:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 10px 26px rgba(117,101,188,.14)}
 .card p{margin:0;color:var(--mu);font-size:12px;flex:1}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
@@ -108,10 +116,10 @@ h3{font-size:14px;margin:6px 0 8px}
 }
 .cat-h:hover{color:var(--tx);background:var(--ln)}
 .li{
-  display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px;cursor:grab;font-size:12px;
-  border:1px solid transparent;margin:2px 0;transition:.12s;
+  display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:10px;cursor:grab;font-size:12px;
+  border:1px solid transparent;margin:3px 0;transition:background .12s,border-color .12s,transform .1s;
 }
-.li:hover{background:var(--p2);border-color:var(--ln)}
+.li:hover{background:var(--pm);border-color:var(--ln);transform:translateX(2px);box-shadow:0 2px 8px rgba(45,38,75,.06)}
 .li:active{cursor:grabbing}
 .li-meta{flex:1;min-width:0}
 .li-meta b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -216,16 +224,26 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
 </head>
 <body>
 <div id="loader">
-  <svg width="58" height="58" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7565bc"/><stop offset="1" stop-color="#1f938d"/></linearGradient></defs><circle cx="32" cy="32" r="24" fill="none" stroke="url(#lg)" stroke-width="5" stroke-dasharray="92 58" stroke-linecap="round"/></svg>
-  <div style="font-weight:600;letter-spacing:.1em;font-size:13px;color:var(--mu)">LOADING TRICARD V3…</div>
+  <div style="position:relative;width:68px;height:68px;display:grid;place-items:center">
+    <svg class="spin" width="68" height="68" viewBox="0 0 64 64" style="position:absolute;inset:0"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7565bc"/><stop offset=".5" stop-color="#5b7fe6"/><stop offset="1" stop-color="#1f938d"/></linearGradient></defs><circle cx="32" cy="32" r="27" fill="none" stroke="url(#lg)" stroke-width="3.6" stroke-dasharray="96 74" stroke-linecap="round"/></svg>
+    <svg width="34" height="34" viewBox="0 0 64 64" style="animation:pulse 1.2s ease-in-out infinite"><path d="M28 16L13 44M36 16L51 44M17 49H47" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linecap="round"/><path d="M22 36H28L31 28L35 41L38 36H42" fill="none" stroke="url(#lg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="11" r="5" fill="var(--bg)" stroke="url(#lg)" stroke-width="4"/><circle cx="11" cy="49" r="5" fill="var(--bg)" stroke="url(#lg)" stroke-width="4"/><circle cx="53" cy="49" r="5" fill="var(--bg)" stroke="url(#lg)" stroke-width="4"/></svg>
+  </div>
+  <div style="font-weight:600;letter-spacing:.14em;font-size:12px;color:var(--mu)">LOADING TRICARD V3…</div>
 </div>
 
 <!-- Dashboard -->
 <div id="dash">
   <header>
-    <div class="logo" id="dlogo">
-      <svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 5L27 25H5Z" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="5" r="3.2" fill="#7565bc"/><circle cx="27" cy="25" r="3.2" fill="#9c8ee0"/><circle cx="5" cy="25" r="3.2" fill="#1f938d"/></svg>
-      TRICARD <small>V3 · Electronics &amp; Robotics Lab</small>
+    <div class="logo" id="dlogo" style="gap:9px">
+      <svg width="36" height="32" viewBox="0 0 64 58" aria-hidden="true">
+        <path d="M28 15L13 43M36 15L51 43M31 48H47" fill="none" stroke="url(#lg)" stroke-width="4.8" stroke-linecap="round"/>
+        <path d="M22 30H40M31 30V41L24 48H17" fill="none" stroke="url(#lg)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="10" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
+        <circle cx="11" cy="48" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
+        <circle cx="53" cy="48" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
+      </svg>
+      <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:19px;letter-spacing:.07em;color:var(--tx)">TRIC<span style="position:relative;display:inline-block">A<svg width="8" height="7" viewBox="0 0 10 9" style="position:absolute;left:50%;bottom:3.5px;transform:translateX(-50%);pointer-events:none"><polygon points="5,0 10,9 0,9" fill="url(#lg)"/></svg></span>RD</span>
+      <small style="margin-left:2px;font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--ln2);color:var(--mu)">V3 Lab</small>
     </div>
     <input id="dsearch" placeholder="Search templates and projects…" aria-label="Search projects">
     <button id="dqa">QA Tests</button>
@@ -254,7 +272,13 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
 <div id="ed" class="hide">
   <div id="tb">
     <div class="logo" id="elogo" role="button" tabindex="0" aria-label="Back to dashboard" title="Back to dashboard">
-      <svg width="24" height="24" viewBox="0 0 32 32"><path d="M16 5L27 25H5Z" fill="none" stroke="url(#lg)" stroke-width="2.4"/><circle cx="16" cy="5" r="3" fill="#7565bc"/><circle cx="27" cy="25" r="3" fill="#9c8ee0"/><circle cx="5" cy="25" r="3" fill="#1f938d"/></svg>
+      <svg width="28" height="25" viewBox="0 0 64 58">
+        <path d="M28 15L13 43M36 15L51 43M17 48H47" fill="none" stroke="url(#lg)" stroke-width="4.8" stroke-linecap="round"/>
+        <path d="M21 36H27L30.5 27L35 41L38.5 36H43" fill="none" stroke="url(#lg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="10" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
+        <circle cx="11" cy="48" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
+        <circle cx="53" cy="48" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
+      </svg>
     </div>
     <input id="pname" aria-label="Project name">
     <span class="sep"></span>
