@@ -277,6 +277,13 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     <div class="grid" id="dproj"></div>
     <h2>Circuit &amp; robotics templates</h2>
     <div class="grid" id="dtpl"></div>
+    <footer style="margin:36px 0 10px;padding-top:16px;border-top:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mu)">
+      <span>Developed by <b style="color:var(--tx)">kingsareliveee</b></span>
+      <div class="row" style="gap:10px">
+        <a href="https://github.com/kingsareliveee" target="_blank" rel="noopener noreferrer" style="color:var(--ac);text-decoration:none;font-weight:600">GitHub Profile ↗</a>
+        <a href="https://github.com/kingsareliveee/tricard" target="_blank" rel="noopener noreferrer" style="color:var(--cy);text-decoration:none;font-weight:600">TRICARD Repo ↗</a>
+      </div>
+    </footer>
   </div>
 </div>
 
@@ -397,6 +404,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
       <button data-bt="ser">Serial monitor</button>
       <button data-bt="dbg">Diagnostics</button>
       <span id="simst" class="pill" style="margin-left:auto">Stopped</span>
+      <a href="https://github.com/kingsareliveee" target="_blank" rel="noopener noreferrer" class="pill" style="text-decoration:none;color:var(--mu)" title="Developed by kingsareliveee">by <b style="color:var(--tx)">kingsareliveee</b></a>
       <button id="cclear2" class="sm">Clear</button>
       <button id="bcol" class="sm">Collapse</button>
     </div>
@@ -3298,7 +3306,8 @@ function menu(){
     <h3>Wire Bending &amp; Nailing</h3>
     <p style="font-size:12px;color:var(--mu)">While drawing a wire, <b>click any spot on the breadboard or workspace</b> to nail a bend point! After connecting, click the wire to select it and drag its yellow nail handles, resize thickness, adjust slack/length, flip bend direction, or add arrow direction indicators. Right-click or double-click a nail to remove it.</p>
     <h3>Keyboard Shortcuts</h3>
-    <p style="font-size:12px"><kbd>Ctrl+S</kbd> Save · <kbd>Ctrl+Z/Y</kbd> Undo/Redo · <kbd>Ctrl+D</kbd> Duplicate · <kbd>R</kbd> Rotate · <kbd>B</kbd> Bend/Nail Mode · <kbd>Del</kbd> Delete · <kbd>Backspace</kbd> Undo last nail while wiring · <kbd>Space</kbd>+drag Pan · <kbd>Ctrl</kbd>+wheel Zoom · <kbd>Ctrl+Shift+T</kbd> QA Tests · <kbd>Esc</kbd> Cancel</p>
+    <p style="font-size:12px"><kbd>Ctrl+S</kbd> Save · <kbd>Ctrl+Z/Y</kbd> Undo/Redo · <kbd>Ctrl+D</kbd> Duplicate · <kbd>R</kbd> Rotate · <kbd>B</kbd> Bend/Nail · <kbd>Alt+B</kbd> Beautify · <kbd>H</kbd> Hint Guide · <kbd>Del</kbd> Delete · <kbd>Backspace</kbd> Undo last nail · <kbd>Space</kbd>+drag Pan · <kbd>Ctrl</kbd>+wheel Zoom · <kbd>Ctrl+Shift+T</kbd> QA Tests · <kbd>Esc</kbd> Cancel</p>
+    <p style="font-size:11.5px;color:var(--mu);border-top:1px solid var(--ln2);padding-top:8px;margin:10px 0 4px">Developed by <b style="color:var(--tx)">kingsareliveee</b> · <a href="https://github.com/kingsareliveee" target="_blank" rel="noopener noreferrer" style="color:var(--ac);text-decoration:none;font-weight:600">github.com/kingsareliveee</a> · <a href="https://github.com/kingsareliveee/tricard" target="_blank" rel="noopener noreferrer" style="color:var(--cy);text-decoration:none;font-weight:600">Source Repo</a></p>
     <button class="pri" id="mx" style="margin-top:8px">Close</button>`;
   $('#modal').classList.remove('hide');
   $('#mx').onclick=closeM;$('#mqa').onclick=openTests;$('#mth').onclick=tog;
