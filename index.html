@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRICARD V3 — Design. Connect. Simulate. Innovate.</title>
+<title>त्रि-card V3 — Design. Connect. Simulate. Innovate.</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237565bc'/%3E%3Cstop offset='.5' stop-color='%235b7fe6'/%3E%3Cstop offset='1' stop-color='%231f938d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 16L13 44M36 16L51 44M32 49H47M21 31H41M31 31V42L24 49H17' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='11' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='11' cy='49' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='53' cy='49' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <style>
@@ -28,8 +28,41 @@
 html,body{margin:0;height:100%;overflow:hidden}
 body{
   background:radial-gradient(960px 540px at 6% -6%,#e1d8f4,transparent),radial-gradient(880px 520px at 100% 0,#d3ebe7,transparent),var(--bg);
-  color:var(--tx);font:13.5px/1.45 'Sora',system-ui,-apple-system,sans-serif;
+  color:var(--tx);font:13.5px/1.45 'Sora','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;
 }
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:center;margin-bottom:22px}
+.hero-panel{
+  background:var(--p1);border:1px solid var(--ln);border-radius:22px;padding:26px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow),var(--spec);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+.hero-showcase{
+  background:linear-gradient(145deg,rgba(26,23,42,.95),rgba(20,44,50,.94));border:1px solid rgba(147,132,224,.35);
+  border-radius:22px;padding:18px;color:#f4f2ff;box-shadow:0 18px 40px rgba(32,25,65,.22);position:relative;overflow:hidden;
+}
+.hero-showcase svg{display:block;width:100%;height:auto}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 8px}
+.feat-card{
+  background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:13px 14px;
+  box-shadow:0 3px 14px rgba(45,38,75,.05),var(--spec);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.feat-card b{display:block;font-size:12.5px;margin-bottom:3px}
+.feat-card small{color:var(--mu);font-size:11px;line-height:1.4;display:block}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0 18px}
+.cat-tile{
+  background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.16s var(--ease);
+  box-shadow:0 2px 10px rgba(45,38,75,.04),var(--spec);text-align:left;
+}
+.cat-tile:hover{border-color:var(--ac);transform:translateY(-2px);background:var(--pm);box-shadow:0 8px 20px rgba(109,93,196,.14)}
+.cat-tile b{font-size:11.5px;display:block;line-height:1.25}
+.cat-tile span{font-size:11px;font-weight:700;color:var(--ac);background:var(--ln2);padding:2px 8px;border-radius:99px;flex:none}
+.tpl-banner{height:76px;border-radius:11px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;position:relative;overflow:hidden;border:1px solid var(--ln2)}
+.proj-kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
+.kpi-box{background:var(--ln2);border:1px solid var(--ln2);border-radius:10px;padding:7px 9px}
+.kpi-box b{display:block;font-size:16px;color:var(--ac);font-family:'JetBrains Mono',monospace}
+.kpi-box small{font-size:10px;color:var(--mu)}
+@media(max-width:960px){.hero-grid{grid-template-columns:1fr}.feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.feat-grid{grid-template-columns:1fr}}
 [data-theme=dark] body{background:radial-gradient(960px 540px at 8% -6%,#282242,transparent),radial-gradient(820px 500px at 100% 0,#173134,transparent),var(--bg)}
 button,select,input,textarea{font:inherit;color:inherit}
 /* Subtle custom scrollbars for a polished pro CAD feel */
@@ -256,7 +289,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     <svg class="spin" width="68" height="68" viewBox="0 0 64 64" style="position:absolute;inset:0"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7565bc"/><stop offset=".5" stop-color="#5b7fe6"/><stop offset="1" stop-color="#1f938d"/></linearGradient></defs><circle cx="32" cy="32" r="27" fill="none" stroke="url(#lg)" stroke-width="3.6" stroke-dasharray="96 74" stroke-linecap="round"/></svg>
     <svg width="34" height="34" viewBox="0 0 64 64" style="animation:pulse 1.2s ease-in-out infinite"><path d="M28 16L13 44M36 16L51 44M17 49H47" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linecap="round"/><path d="M22 36H28L31 28L35 41L38 36H42" fill="none" stroke="url(#lg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="11" r="5" fill="var(--bg)" stroke="url(#lg)" stroke-width="4"/><circle cx="11" cy="49" r="5" fill="var(--bg)" stroke="url(#lg)" stroke-width="4"/><circle cx="53" cy="49" r="5" fill="var(--bg)" stroke="url(#lg)" stroke-width="4"/></svg>
   </div>
-  <div style="font-weight:600;letter-spacing:.14em;font-size:12px;color:var(--mu)">LOADING TRICARD V3…</div>
+  <div style="font-weight:600;letter-spacing:.12em;font-size:12.5px;color:var(--mu)">LOADING त्रि-card V3…</div>
 </div>
 
 <!-- Dashboard -->
@@ -270,34 +303,92 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
         <circle cx="11" cy="48" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
         <circle cx="53" cy="48" r="6" fill="var(--bg)" stroke="url(#lg)" stroke-width="4.2"/>
       </svg>
-      <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:19px;letter-spacing:.07em;color:var(--tx)">TRIC<span style="position:relative;display:inline-block">A<svg width="8" height="7" viewBox="0 0 10 9" style="position:absolute;left:50%;bottom:3.5px;transform:translateX(-50%);pointer-events:none"><polygon points="5,0 10,9 0,9" fill="url(#lg)"/></svg></span>RD</span>
-      <small style="margin-left:2px;font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--ln2);color:var(--mu)">V3 Lab</small>
+      <span style="display:inline-flex;align-items:baseline;font-weight:700;font-size:21px;letter-spacing:.03em;color:var(--tx);font-family:'Noto Sans Devanagari','Sora',sans-serif">त्रि-<span style="background:linear-gradient(95deg,var(--ac),#5b7fe6,var(--cy));-webkit-background-clip:text;color:transparent;font-family:'Sora',sans-serif;letter-spacing:.04em">card</span></span>
+      <small style="margin-left:2px;font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--ln2);color:var(--mu)">V3 Lab</small>
     </div>
-    <input id="dsearch" placeholder="Search templates and projects…" aria-label="Search projects">
+    <input id="dsearch" placeholder="Search templates, categories, and projects…" aria-label="Search projects">
     <button id="dqa">QA Tests</button>
     <button id="dtheme">Theme</button>
     <button id="dhelp">Shortcuts</button>
     <span class="pill">Single-File Local</span>
   </header>
   <div class="wrap">
-    <h1>Design. Connect. Simulate. Innovate.</h1>
-    <p style="color:var(--mu);max-width:740px;margin:0 0 12px">TRICARD V3 is a browser-based electronics, embedded systems, and robotics editor with white solderless breadboards, nail-to-bend jumper wires, verified pinouts, and a modular Level 1 &amp; Level 2 educational simulator. Every component honestly reports whether it is simulated or reference-only.</p>
-    <div class="stats-bar" id="dstats"></div>
-    <div class="row" style="margin:14px 0 6px">
-      <button class="pri" id="dnew">New breadboard circuit</button>
-      <button id="dblank">Blank canvas</button>
-      <button id="dimp">Open project (.json)</button>
-      <input type="file" id="dfile" accept=".json" class="hide">
+    <div class="hero-grid">
+      <div class="hero-panel">
+        <span class="pill" style="margin-bottom:10px;border-color:rgba(109,93,196,.35);color:var(--ac);font-weight:600">त्रि-card V3 · Electronics, IoT &amp; Robotics Studio</span>
+        <h1 style="margin-bottom:10px">Design. Connect.<br>Simulate. Innovate.</h1>
+        <p style="color:var(--mu);max-width:580px;margin:0 0 16px;font-size:13px;line-height:1.55">Build circuits on realistic white <b>2.54 mm solderless breadboards</b>, route <b>nail-to-bend</b> jumper wires, test <b>real-photo sensors &amp; stimuli</b> (flame, smoke, gas, magnet, hand, rain), and run instant educational simulations — all inside one ultra-fast file.</p>
+        <div class="row" style="gap:8px;margin-bottom:14px">
+          <button class="pri" id="dnew" style="padding:8px 16px;font-size:13px">▶ Open Breadboard Lab</button>
+          <button id="dsens" style="padding:8px 14px;font-size:12.5px">🔥 Sensor Lab</button>
+          <button id="dblank" style="padding:8px 13px;font-size:12.5px">Blank Canvas</button>
+          <button id="dimp" style="padding:8px 13px;font-size:12.5px">Import .json</button>
+          <input type="file" id="dfile" accept=".json" class="hide">
+        </div>
+        <div class="row" style="gap:6px;font-size:11px;color:var(--mu)">
+          <span class="pill l1">56/56 Self-Tests</span>
+          <span class="pill l2">77 Real Photos</span>
+          <span class="pill st">20 Live Stimuli</span>
+          <span class="pill mc">21 Robotics Parts</span>
+        </div>
+      </div>
+      <div class="hero-showcase" aria-hidden="true">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;font-size:11px;color:#b8c7d9">
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399"></span>LIVE SIM PREVIEW · त्रि-card</span>
+          <span style="font-family:'JetBrains Mono',monospace;color:#7dd3fc">2.54mm GRID</span>
+        </div>
+        <svg viewBox="0 0 420 205">
+          <rect x="8" y="18" width="136" height="106" rx="10" fill="#007f82" stroke="#14b8a6" stroke-width="1.6"/>
+          <rect x="2" y="42" width="22" height="28" rx="3" fill="#cbd5e1"/>
+          <rect x="52" y="54" width="54" height="20" rx="2" fill="#0f172a"/>
+          <text x="79" y="67" font-size="6.5" fill="#94a3b8" text-anchor="middle" font-family="JetBrains Mono">ATmega328P</text>
+          <text x="76" y="106" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">UNO R3</text>
+          <rect x="176" y="20" width="232" height="118" rx="9" fill="#fbfaf6" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="186" y1="30" x2="398" y2="30" stroke="#ef4444" stroke-width="2"/>
+          <line x1="186" y1="126" x2="398" y2="126" stroke="#3b82f6" stroke-width="2"/>
+          <rect x="184" y="72" width="216" height="12" rx="3" fill="#e5e0d5"/>
+          <path d="M116 18V6H246V94" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M116 18V6H246V94" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-dasharray="6 12" style="animation:wflow .9s linear infinite"/>
+          <path d="M134 18V148H318V124" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="242" y="88" width="38" height="12" rx="5" fill="#e8cfa0" stroke="#b09159"/>
+          <rect x="250" y="88.5" width="3.5" height="11" fill="#dc2626"/>
+          <rect x="257" y="88.5" width="3.5" height="11" fill="#dc2626"/>
+          <rect x="264" y="88.5" width="3.5" height="11" fill="#7c4a21"/>
+          <circle cx="312" cy="84" r="10" fill="#ff3b4f" stroke="#fca5a5"/>
+          <circle cx="312" cy="84" r="20" fill="#ff3b4f" opacity=".32" style="animation:pulse 1.3s ease-in-out infinite"/>
+          <rect x="8" y="158" width="400" height="38" rx="9" fill="rgba(4,20,24,.75)" stroke="rgba(45,212,191,.35)"/>
+          <polyline points="20,183 68,183 68,168 122,168 122,183 176,183 176,168 232,168 232,183 288,183 288,168 342,168 342,183 394,183" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="20" y="166" font-size="7" fill="#5eead4" font-family="JetBrains Mono">CH1: D13 5.0V · I_LED ≈ 13.6 mA</text>
+        </svg>
+        <div class="row" style="justify-content:space-between;margin-top:8px;font-size:10.5px;color:#94a3b8;font-family:'JetBrains Mono',monospace">
+          <span>UNO + 220Ω + LED</span><span>5.00 V · RUNNING</span>
+        </div>
+      </div>
     </div>
+
+    <div class="stats-bar" id="dstats"></div>
+
+    <div class="feat-grid">
+      <div class="feat-card"><b>📐 Exact 2.54 mm Pitch</b><small>DIP ICs, resistors, LEDs, transistors &amp; boards snap and lock rigidly onto breadboard holes.</small></div>
+      <div class="feat-card"><b>🧵 Nail-to-Bend Wires</b><small>Click empty spots to nail bends, resize width, adjust length/slack, flip bends, or auto-Beautify.</small></div>
+      <div class="feat-card"><b>🔥 Real-Photo Stimuli</b><small>Drag Flame, Smoke, LPG Gas, Magnet, Rain &amp; Hand near sensors to trigger live voltages.</small></div>
+      <div class="feat-card"><b>💡 Built-In IC Hints &amp; QA</b><small>Every one of 353 parts includes wiring guides, safety warnings, pin roles &amp; 56 self-tests.</small></div>
+    </div>
+
     <h2>My projects</h2>
     <div class="grid" id="dproj"></div>
+
     <h2>Circuit &amp; robotics templates</h2>
     <div class="grid" id="dtpl"></div>
-    <footer style="margin:36px 0 10px;padding-top:16px;border-top:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mu)">
-      <span>Developed by <b style="color:var(--tx)">kingsareliveee</b></span>
+
+    <h2>Explore component library <small style="font-weight:400;color:var(--mu);font-size:11.5px">(click any category to open straight in editor)</small></h2>
+    <div class="cat-grid" id="dcats"></div>
+
+    <footer style="margin:30px 0 12px;padding-top:16px;border-top:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mu)">
+      <span><b style="color:var(--tx);font-family:'Noto Sans Devanagari','Sora',sans-serif">त्रि-card</b> V3 · Developed by <b style="color:var(--tx)">kingsareliveee</b></span>
       <div class="row" style="gap:10px">
         <a href="https://github.com/kingsareliveee" target="_blank" rel="noopener noreferrer" style="color:var(--ac);text-decoration:none;font-weight:600">GitHub Profile ↗</a>
-        <a href="https://github.com/kingsareliveee/tricard" target="_blank" rel="noopener noreferrer" style="color:var(--cy);text-decoration:none;font-weight:600">TRICARD Repo ↗</a>
+        <a href="https://github.com/kingsareliveee/tricard" target="_blank" rel="noopener noreferrer" style="color:var(--cy);text-decoration:none;font-weight:600">त्रि-card Repo ↗</a>
       </div>
     </footer>
   </div>
@@ -2903,13 +2994,54 @@ function inspect(){
   }
   const cs=[...sel].map(i=>ST.comps.find(c=>c.id===i)).filter(Boolean);
   if(cs.length!==1){
-    el.innerHTML=`<h3>${esc($('#pname').value||'Project')}</h3>
-      <p style="font-size:11.5px;color:var(--mu)">${ST.comps.length} parts · ${ST.wires.length} wires · ${ST.comps.filter(c=>isBB(c.type)).length} breadboard(s).</p>
-      <p style="font-size:11.5px;color:var(--mu)"><b>Click a pin</b> to start a wire. <b>Click empty board spots</b> to nail bends. Click destination pin to finish.</p>
-      <div class="sect"><b style="font-size:11.5px">Quick Actions</b>
-      <div class="row" style="margin-top:6px"><button id="qAddBB" class="sm">+ Breadboard 400</button><button id="qAddBB8" class="sm">+ Breadboard 830</button><button id="qFit" class="sm">Fit View</button><button id="qQA" class="sm">Run QA</button></div></div>`;
+    const bbCnt=ST.comps.filter(c=>isBB(c.type)).length;
+    const lkCnt=ST.comps.filter(c=>!!c.attachedBB).length;
+    const errCnt=lastAnalysis?lastAnalysis.issues.filter(i=>i.l==='err').length:0;
+    const warnCnt=lastAnalysis?lastAnalysis.issues.filter(i=>i.l==='warn').length:0;
+    const stCnt=ST.comps.filter(c=>REG[c.type]&&REG[c.type].kind==='stim').length;
+    el.innerHTML=`
+      <div style="background:linear-gradient(135deg,rgba(109,93,196,.12),rgba(24,148,142,.1));border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--ac);letter-spacing:.08em">त्रि-card STUDIO</div>
+        <h3 style="margin:2px 0 4px">${esc($('#pname').value||'Untitled Project')}</h3>
+        <div class="proj-kpi">
+          <div class="kpi-box"><b>${ST.comps.length}</b><small>Components</small></div>
+          <div class="kpi-box"><b>${ST.wires.length}</b><small>Wires</small></div>
+          <div class="kpi-box"><b style="color:var(--ok)">${lkCnt}</b><small>Locked on BB</small></div>
+          <div class="kpi-box"><b style="color:${errCnt?'var(--er)':'var(--cy)'}">${errCnt}/${warnCnt}</b><small>Errors / Warns</small></div>
+        </div>
+        <div style="font-size:10.5px;color:var(--mu)">${bbCnt} breadboard(s) · ${stCnt} active stimulus item(s)</div>
+      </div>
+      <div class="sect"><b style="font-size:11.5px">Quick Add Parts</b>
+        <div class="row" style="margin-top:6px">
+          <button id="qAddBB" class="sm">+ BB 400</button>
+          <button id="qAddBB8" class="sm">+ BB 830</button>
+          <button id="qAddUno" class="sm">+ Uno R3</button>
+          <button id="qAdd555" class="sm">+ NE555</button>
+          <button id="qAddFlame" class="sm">+ Flame</button>
+          <button id="qAddRpi" class="sm">+ RPi 4</button>
+        </div>
+      </div>
+      <div class="sect"><b style="font-size:11.5px">Studio Tools</b>
+        <div class="row" style="margin-top:6px">
+          <button id="qBeau" class="sm pri">Beautify</button>
+          <button id="qFit" class="sm">Fit View</button>
+          <button id="qQA" class="sm">Run QA (56)</button>
+        </div>
+      </div>
+      <div class="sect"><b style="font-size:11.5px">Quick Shortcuts</b>
+        <div style="font-size:10.5px;color:var(--mu);line-height:1.8;margin-top:4px">
+          <kbd>B</kbd> Bend/Nail wire · <kbd>Alt+B</kbd> Beautify<br>
+          <kbd>R</kbd> Rotate 90° · <kbd>H</kbd> IC Hint Guide<br>
+          <kbd>Space</kbd>+drag Pan · <kbd>Ctrl+Shift+T</kbd> QA
+        </div>
+      </div>`;
     if($('#qAddBB'))$('#qAddBB').onclick=()=>{snap();addComp('bb',360,60);render()};
     if($('#qAddBB8'))$('#qAddBB8').onclick=()=>{snap();addComp('bb830',240,60);render()};
+    if($('#qAddUno'))$('#qAddUno').onclick=()=>{snap();addComp('uno',40,80);render()};
+    if($('#qAdd555'))$('#qAdd555').onclick=()=>{snap();addComp('ne555',260,120,null,270);render()};
+    if($('#qAddFlame'))$('#qAddFlame').onclick=()=>{snap();addComp('stim_flame',200,20);render()};
+    if($('#qAddRpi'))$('#qAddRpi').onclick=()=>{snap();addComp('rpi4',40,260);render()};
+    if($('#qBeau'))$('#qBeau').onclick=beautifyCircuit;
     if($('#qFit'))$('#qFit').onclick=fitView;
     if($('#qQA'))$('#qQA').onclick=openTests;
     return;
@@ -3157,7 +3289,7 @@ const SAMPLES={
 Blink:`// Blink LED on pin 13\nvoid setup() {\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  digitalWrite(13, HIGH);\n  Serial.println("LED ON");\n  delay(500);\n  digitalWrite(13, LOW);\n  Serial.println("LED OFF");\n  delay(500);\n}`,
 Button:`const int BTN = 2;\nconst int LED = 13;\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  if (digitalRead(BTN) == LOW) {\n    digitalWrite(LED, HIGH);\n    Serial.println("Pressed!");\n  } else {\n    digitalWrite(LED, LOW);\n  }\n  delay(50);\n}`,
 Traffic:`void setup() {\n  pinMode(13, OUTPUT);\n  pinMode(12, OUTPUT);\n  pinMode(11, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(13, HIGH); delay(1500); digitalWrite(13, LOW);\n  digitalWrite(12, HIGH); delay(600);  digitalWrite(12, LOW);\n  digitalWrite(11, HIGH); delay(1500); digitalWrite(11, LOW);\n}`,
-SerialHello:`void setup() {\n  Serial.begin(9600);\n}\nvoid loop() {\n  Serial.println("Hello from TRICARD V3");\n  delay(1000);\n}`
+SerialHello:`void setup() {\n  Serial.begin(9600);\n}\nvoid loop() {\n  Serial.println("Hello from त्रि-card V3");\n  delay(1000);\n}`
 };
 
 // Critical demo build: Arduino Uno + White 400-pt Breadboard + Red LED + 220Ω Resistor + clearly visible nailed jumper wires!
@@ -3256,11 +3388,35 @@ function drawDash(){
     <div class="stat-chip"><b style="color:#d97706">${mc}</b>Mechanical parts</div>`;
   const q=$('#dsearch').value.toLowerCase();
   const projs=Object.values(store()).sort((a,b)=>b.updated-a.updated).filter(p=>p.name.toLowerCase().includes(q));
-  $('#dproj').innerHTML=projs.length?projs.map(p=>`<div class="card"><b>${esc(p.name)}</b><p>${(p.comps||[]).length} parts · ${(p.wires||[]).length} wires · ${new Date(p.updated).toLocaleDateString()}</p><div class="row"><button class="pri" data-o="${p.id}">Open</button><button data-r="${p.id}">Rename</button><button data-d="${p.id}">Duplicate</button><button data-x="${p.id}" class="danger">Delete</button></div></div>`).join(''):'<p style="color:var(--mu)">No saved projects yet.</p>';
-  $('#dtpl').innerHTML=TPL.map((t,i)=>({t,i})).filter(({t})=>(t.n+t.d).toLowerCase().includes(q)).map(({t,i})=>`<div class="card"><b>${esc(t.n)}</b><p>${esc(t.d)}</p><div class="row"><button class="pri" data-t="${i}">Use template</button></div></div>`).join('');
+  $('#dproj').innerHTML=projs.length?projs.map(p=>`<div class="card"><div class="tpl-banner" style="height:56px;background:linear-gradient(135deg,rgba(109,93,196,.16),rgba(24,148,142,.16))"><b style="font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</b><span class="pill l1">${(p.comps||[]).length}p · ${(p.wires||[]).length}w</span></div><p>Updated ${new Date(p.updated).toLocaleString()}</p><div class="row"><button class="pri" data-o="${p.id}">Open</button><button data-r="${p.id}">Rename</button><button data-d="${p.id}">Duplicate</button><button data-x="${p.id}" class="danger">Delete</button></div></div>`).join(''):'<p style="color:var(--mu)">No saved projects yet — start from any template below!</p>';
+  const TPL_META=[
+    ['linear-gradient(135deg,#0f766e,#2563eb)','Beginner','Blink + BB'],
+    ['linear-gradient(135deg,#4f46e5,#06b6d4)','Beginner','Digital I/O'],
+    ['linear-gradient(135deg,#dc2626,#f59e0b)','Intermediate','Timer + Scope'],
+    ['linear-gradient(135deg,#b91c1c,#1e293b)','Robotics','2WD + L298N'],
+    ['linear-gradient(135deg,#7c3aed,#10b981)','Analog','Op-Amp + DMM'],
+    ['linear-gradient(135deg,#0284c7,#6366f1)','Digital','Shift Reg'],
+    ['linear-gradient(135deg,#ea580c,#e11d48)','Live Sensors','Photo Stimuli']
+  ];
+  $('#dtpl').innerHTML=TPL.map((t,i)=>({t,i})).filter(({t})=>(t.n+t.d).toLowerCase().includes(q)).map(({t,i})=>{
+    const[bg,lvl,tag]=TPL_META[i]||['linear-gradient(135deg,#6d5dc4,#18948e)','Circuit','Demo'];
+    return`<div class="card"><div class="tpl-banner" style="background:${bg};color:#fff"><div><div style="font-size:10px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;font-weight:600">${lvl}</div><div style="font-size:13px;font-weight:700">${esc(tag)}</div></div><svg width="46" height="32" viewBox="0 0 46 32" opacity=".9"><path d="M4 16H14L18 8L24 24L28 16H42" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="16" r="2.6" fill="#fff"/><circle cx="42" cy="16" r="2.6" fill="#fff"/></svg></div><b>${esc(t.n)}</b><p>${esc(t.d)}</p><div class="row"><button class="pri" data-t="${i}">Use template</button></div></div>`;
+  }).join('');
+  if($('#dcats')){
+    $('#dcats').innerHTML=CATS.map(cat=>{
+      const cntC=all.filter(r=>r.cat===cat).length;
+      return`<button class="cat-tile" data-ocat="${esc(cat)}"><b>${esc(cat)}</b><span>${cntC}</span></button>`;
+    }).join('');
+  }
 }
 $('#dash').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const s=store(),D=b.dataset;
+  if(D.ocat){
+    const first=Object.values(s).sort((a,b)=>b.updated-a.updated)[0];
+    if(first)openProject(first);else newProject('त्रि-card Lab',demoBuild,SAMPLES.Blink);
+    $('#lcat').value=D.ocat;$('#lsearch').value='';collapsedCats.clear();drawLib();
+    return;
+  }
   if(D.o)openProject(s[D.o]);
   if(D.t){const t=TPL[D.t];newProject(t.n,t.b,SAMPLES[t.c]||SAMPLES.Blink)}
   if(D.r){const n=prompt('Rename project',s[D.r].name);if(n){s[D.r].name=n;persist(s);drawDash()}}
@@ -3268,6 +3424,7 @@ $('#dash').addEventListener('click',e=>{
   if(D.x&&confirm('Delete this project?')){delete s[D.x];persist(s);drawDash()}
 });
 $('#dnew').onclick=()=>newProject('Arduino LED + White Breadboard',demoBuild,SAMPLES.Blink);
+if($('#dsens'))$('#dsens').onclick=()=>{const t=TPL[6];newProject(t.n,t.b,SAMPLES[t.c]||SAMPLES.SerialHello)};
 $('#dblank').onclick=()=>newProject('Untitled Circuit',null,SAMPLES.Blink);
 $('#dsearch').oninput=drawDash;$('#dimp').onclick=()=>$('#dfile').click();$('#dqa').onclick=openTests;
 $('#dfile').onchange=e=>{
@@ -3722,7 +3879,7 @@ async function runTests(groups){
 }
 function openTests(){
   const groups=Object.keys(TESTS);
-  $('#mbody').innerHTML=`<h2 style="margin-top:0">TRICARD V3 — Internal QA Test Suite</h2>
+  $('#mbody').innerHTML=`<h2 style="margin-top:0">त्रि-card V3 — Internal QA Test Suite</h2>
     <div class="row" style="margin-bottom:10px">
       <button class="pri" data-qg="*">Run All Tests</button>
       ${groups.map(g=>`<button data-qg="${g}">${g}</button>`).join('')}
