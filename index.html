@@ -1864,10 +1864,15 @@ function analyze(){
       baseS.push({n:net(c.id,neg),V:0,R:0});
     }
     if(t==='gnd')baseS.push({n:net(c.id,'G'),V:0,R:0});
+    if(r.cat==='Boards'){
+      // Provide regulated power rails (5V / VBUS / 3V3) & all GND pins on every dev board!
+      r.pins.forEach(p=>{
+        if(/^GND/i.test(p.n))baseS.push({n:net(c.id,p.n),V:0,R:0});
+        else if(p.n==='5V'||p.n==='VBUS')baseS.push({n:net(c.id,p.n),V:5,R:0.5,c,p:p.n});
+        else if(p.n==='3V3'||p.n==='3.3V'||p.n==='3V')baseS.push({n:net(c.id,p.n),V:3.3,R:0.5,c,p:p.n});
+      });
+    }
     if(t==='uno'||t==='unor4'||t==='nano'){
-      baseS.push({n:net(c.id,'GND'),V:0,R:0});
-      baseS.push({n:net(c.id,'5V'),V:5,R:0.5,c,p:'5V'});
-      baseS.push({n:net(c.id,'3V3'),V:3.3,R:0.5,c,p:'3V3'});
       if(running){
         for(const k in cpu.pins){
           const q=cpu.pins[k],pn=k>=14?'A'+(k-14):'D'+k;
