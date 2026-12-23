@@ -422,6 +422,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     <button id="beautifyBtn" title="Clean up duplicates, attach parts to breadboard & auto-route ortho/curved wires (Alt+B)">Beautify</button>
     <button id="hintBtn" title="Show wiring hint & guide for selected component (H)">? Hint</button>
     <button id="photoBtn" class="on" title="Toggle real product photos on canvas">Photos: On</button>
+    <button id="soundBtn" class="on" title="Toggle real Web Audio sound for buzzers, sirens & speakers">Sound: On</button>
     <button id="wireTopBtn" title="Toggle wires above components">Wires: Mid</button>
     <button data-a="zi" title="Zoom in">+</button>
     <button data-a="zo" title="Zoom out">−</button>
@@ -1216,10 +1217,20 @@ hdr('touchscreen','Touchscreen Display (3.5")','Displays & Outputs','SPI resisti
 BODY.touchscreen=()=>`<rect width="160" height="150" rx="4" fill="#1e40af"/><rect x="24" y="12" width="124" height="126" rx="2" fill="#0f172a"/><rect x="36" y="34" width="100" height="82" rx="4" fill="#1e293b" stroke="#38bdf8"/><text x="86" y="79" font-size="9" fill="#38bdf8" text-anchor="middle">TOUCH UI</text>`;
 hdr('epaper','E-Paper Module (2.9")','Displays & Outputs','Ultra-low-power SPI e-ink display.',['VCC','GND','DIN','CLK','CS','DC','RST','BUSY'],{w:152,h:132,pre:'EP'});
 BODY.epaper=()=>`<rect width="152" height="132" rx="4" fill="#cbd5e1" stroke="#64748b"/><rect x="24" y="16" width="116" height="100" rx="2" fill="#f8fafc" stroke="#334155"/><text x="82" y="70" font-size="9" fill="#111827" text-anchor="middle" font-weight="700">E-PAPER</text>`;
-def('buzzer',{name:'Active Buzzer (5V)',cat:'Displays & Outputs',sim:'level1',bbFit:true,w:48,h:48,pins:[{n:'+',x:12,y:48,s:'B'},{n:'−',x:36,y:48,s:'B'}],desc:'Active piezoelectric buzzer (24 px = 2 breadboard holes). Shows energized indicator when powered.',pkg:'12mm',pre:'BZ'});
-BODY.buzzer=(c,s)=>`<path d="M12 34V48M36 34V48" stroke="#c0c7d1" stroke-width="2.2"/><circle cx="24" cy="20" r="18" fill="${s?'#f59e0b':'#1e293b'}" stroke="#475569" stroke-width="1.6"/><circle cx="24" cy="20" r="5" fill="#94a3b8"/>${s?`<circle cx="24" cy="20" r="24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>`:''}<text x="12" y="44" font-size="6" fill="var(--mu)" text-anchor="end">+</text>`;
-def('buzzer_pass',{name:'Passive Buzzer',cat:'Displays & Outputs',sim:'level1',bbFit:true,w:48,h:48,pins:[{n:'+',x:12,y:48,s:'B'},{n:'−',x:36,y:48,s:'B'}],desc:'Passive piezo transducer (24 px = 2 breadboard holes; requires square-wave tone signal).',pkg:'12mm',pre:'BZ'});
-BODY.buzzer_pass=(c,s)=>`<path d="M12 34V48M36 34V48" stroke="#c0c7d1" stroke-width="2.2"/><circle cx="24" cy="20" r="18" fill="${s?'#eab308':'#334155'}" stroke="#64748b" stroke-width="1.6"/><circle cx="24" cy="20" r="10" fill="#0f172a"/><circle cx="24" cy="20" r="4" fill="#cbd5e1"/>`;
+def('buzzer',{name:'Active Buzzer (5V)',cat:'Displays & Outputs',sim:'level1',bbFit:true,isSound:'active',w:48,h:48,pins:[{n:'+',x:12,y:48,s:'B'},{n:'−',x:36,y:48,s:'B'}],props:{freq:{t:'rng',d:2400,min:400,max:4200},vol:{t:'rng',d:25,min:0,max:100}},desc:'Active piezo buzzer with REAL Web Audio beep! Powers on at 2.4 kHz (configurable).',pkg:'12mm',pre:'BZ'});
+BODY.buzzer=(c,s)=>`<path d="M12 34V48M36 34V48" stroke="#c0c7d1" stroke-width="2.2"/><circle cx="24" cy="20" r="18" fill="${s?'#f59e0b':'#1e293b'}" stroke="${s?'#fbbf24':'#475569'}" stroke-width="1.6"/><circle cx="24" cy="20" r="5" fill="#94a3b8"/>${s?`<circle cx="24" cy="20" r="24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4" style="animation:pulse .45s infinite"/><circle cx="24" cy="20" r="30" fill="none" stroke="#fbbf24" stroke-width="1.4" opacity=".65" style="animation:pulse .45s .2s infinite"/>`:''}<text x="12" y="44" font-size="6" fill="var(--mu)" text-anchor="end">+</text>`;
+def('buzzer_pass',{name:'Passive Buzzer (Tone)',cat:'Displays & Outputs',sim:'level1',bbFit:true,isSound:'passive',w:48,h:48,pins:[{n:'+',x:12,y:48,s:'B'},{n:'−',x:36,y:48,s:'B'}],props:{freq:{t:'rng',d:1200,min:200,max:5000},wave:{t:'sel',o:['square','triangle','sawtooth','sine'],d:'square'},vol:{t:'rng',d:25,min:0,max:100}},desc:'Passive piezo buzzer. Plays tone() from Arduino OR Inspector frequency slider!',pkg:'12mm',pre:'BZ'});
+BODY.buzzer_pass=(c,s)=>`<path d="M12 34V48M36 34V48" stroke="#c0c7d1" stroke-width="2.2"/><circle cx="24" cy="20" r="18" fill="${s?'#eab308':'#334155'}" stroke="${s?'#fde047':'#64748b'}" stroke-width="1.6"/><circle cx="24" cy="20" r="10" fill="#0f172a"/><circle cx="24" cy="20" r="4" fill="#cbd5e1"/>${s?`<circle cx="24" cy="20" r="25" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="3 3" style="animation:pulse .5s infinite"/>`:''}`;
+def('speaker_8ohm',{name:'Mini Speaker (8Ω 0.5W)',cat:'Displays & Outputs',sim:'level1',isSound:'speaker',w:60,h:60,pins:[{n:'+',x:0,y:18,s:'L'},{n:'−',x:0,y:42,s:'L'}],props:{freq:{t:'rng',d:520,min:120,max:4000},wave:{t:'sel',o:['triangle','sine','square','sawtooth'],d:'triangle'},vol:{t:'rng',d:30,min:0,max:100}},desc:'8Ω mini speaker with REAL Web Audio output! Adjust pitch/wave or drive with Arduino tone().',pkg:'40mm',pre:'SPK'});
+BODY.speaker_8ohm=(c,s)=>`<path d="M0 18H12M0 42H12" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="34" cy="30" r="24" fill="#1e293b" stroke="${s?'#38bdf8':'#475569'}" stroke-width="2"/><circle cx="34" cy="30" r="17" fill="#334155" stroke="#64748b" stroke-width="1.2"/><circle cx="34" cy="30" r="${s?9:7.5}" fill="${s?'#38bdf8':'#0f172a'}" stroke="#94a3b8"/>${s?`<circle cx="34" cy="30" r="29" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 4" style="animation:pulse .45s infinite"/>`:''}`;
+def('piezo_disc',{name:'Piezo Sounder Disc (Brass)',cat:'Displays & Outputs',sim:'level1',bbFit:true,isSound:'active',w:48,h:48,pins:[{n:'+',x:12,y:48,s:'B'},{n:'−',x:36,y:48,s:'B'}],props:{freq:{t:'rng',d:3100,min:800,max:5000},vol:{t:'rng',d:22,min:0,max:100}},desc:'Bare brass piezoelectric transducer disc (makes crisp 3.1 kHz beep when powered!).',pkg:'27mm',pre:'PZ'});
+BODY.piezo_disc=(c,s)=>`<path d="M12 36V48M36 36V48" stroke="#cbd5e1" stroke-width="2"/><circle cx="24" cy="22" r="19" fill="#eab308" stroke="#a16207" stroke-width="1.5"/><circle cx="24" cy="22" r="11" fill="${s?'#fef08a':'#f8fafc'}" stroke="#ca8a04"/>${s?`<circle cx="24" cy="22" r="25" fill="none" stroke="#facc15" stroke-width="1.8" stroke-dasharray="4 4" style="animation:pulse .35s infinite"/>`:''}`;
+def('siren_alarm',{name:'Alarm Siren (Police/Fire)',cat:'Displays & Outputs',sim:'level1',isSound:'siren',w:60,h:56,pins:[{n:'+',x:0,y:16,s:'L'},{n:'−',x:0,y:40,s:'L'}],props:{vol:{t:'rng',d:25,min:0,max:100}},desc:'Sweeping fire/police alarm siren (REAL 650↔1450 Hz whoop!). Great with Flame/Smoke sensors!',pkg:'Horn',pre:'SRN'});
+BODY.siren_alarm=(c,s)=>`<path d="M0 16H14M0 40H14" stroke="#cbd5e1" stroke-width="2.2"/><path d="M14 14L44 4V52L14 42Z" fill="${s?'#ef4444':'#991b1b'}" stroke="${s?'#fca5a5':'#7f1d1d'}" stroke-width="1.6"/><rect x="44" y="10" width="8" height="36" rx="3" fill="#1e293b"/>${s?`<path d="M56 16C62 24 62 32 56 40" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" style="animation:pulse .4s infinite"/>`:''}<text x="29" y="30" font-size="6.5" fill="#fff" font-weight="700" text-anchor="middle">SIREN</text>`;
+def('beeper_pulse',{name:'Warning Pulse Beeper',cat:'Displays & Outputs',sim:'level1',bbFit:true,isSound:'pulse',w:48,h:48,pins:[{n:'+',x:12,y:48,s:'B'},{n:'−',x:36,y:48,s:'B'}],props:{freq:{t:'rng',d:1900,min:500,max:3500},vol:{t:'rng',d:25,min:0,max:100}},desc:'Intermittent beep-beep-beep warning alarm (ideal for gas leak & smoke alarms!).',pkg:'12mm',pre:'BP'});
+BODY.beeper_pulse=(c,s)=>`<path d="M12 34V48M36 34V48" stroke="#cbd5e1" stroke-width="2.2"/><rect x="6" y="4" width="36" height="32" rx="8" fill="${s?'#f97316':'#1e293b'}" stroke="${s?'#fdba74':'#475569'}" stroke-width="1.6"/><circle cx="24" cy="20" r="8" fill="#0f172a"/><circle cx="24" cy="20" r="3" fill="${s?'#fb923c':'#64748b'}"/>${s?`<circle cx="24" cy="20" r="24" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="4 4" style="animation:pulse .55s infinite"/>`:''}`;
+def('bell_alarm',{name:'Electric Alarm Bell',cat:'Displays & Outputs',sim:'level1',isSound:'bell',w:60,h:54,pins:[{n:'+',x:0,y:16,s:'L'},{n:'−',x:0,y:38,s:'L'}],props:{vol:{t:'rng',d:25,min:0,max:100}},desc:'Metallic electric alarm bell (rapid ringing chime when powered!).',pkg:'Bell',pre:'BEL'});
+BODY.bell_alarm=(c,s)=>`<path d="M0 16H14M0 38H14" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="34" cy="27" r="20" fill="${s?'#fbbf24':'#ca8a04'}" stroke="#78350f" stroke-width="2"/><circle cx="34" cy="27" r="5" fill="#1e293b"/>${s?`<circle cx="34" cy="27" r="25" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="3 4" style="animation:pulse .25s infinite"/>`:''}`;
 
 /* ==========================================================================
    PART 3K — MOTORS, ACTUATORS, ROBOTICS MODULES & MECHANICAL PARTS
@@ -2141,10 +2152,10 @@ function analyze(){
     solver=buildSolver(E,S);
   }
 
-  // 5) Compute outputs, LEDs, RGB LEDs, motors, buzzers, instruments & safety diagnostics
+  // 5) Compute outputs, LEDs, RGB LEDs, motors, buzzers/audio, instruments & safety diagnostics
   const seenLink=new Set();
   const dedupLinks=stimLinks.filter(l=>{const k=l.from+'>'+l.to;if(seenLink.has(k))return false;seenLink.add(k);return true});
-  const out={leds:{},on:{},motors:{},rgb:{},inst:{},issues,pv:solver.pv,net,nr:solver.nr,activeState,touch,env,stimLinks:dedupLinks};
+  const out={leds:{},on:{},motors:{},rgb:{},inst:{},audio:{},issues,pv:solver.pv,net,nr:solver.nr,activeState,touch,env,stimLinks:dedupLinks};
 
   ST.comps.forEach(c=>{
     const t=c.type,r=REG[t];if(!r||r.kind==='mech')return;
@@ -2175,10 +2186,24 @@ function analyze(){
       });
       out.rgb[c.id]={rgb};
     }
-    // Active / Passive Buzzer
-    if(t==='buzzer'||t==='buzzer_pass'){
+    // Active / Passive Buzzer, Speaker, Piezo, Siren, Pulse Beeper & Alarm Bell (REAL Web Audio!)
+    if(r.isSound){
       const sa=solver.nr(net(c.id,'+')).s,kg=solver.nr(net(c.id,'−')).g;
-      if(sa&&kg!==null&&sa.V>=2)out.on[c.id]=1;
+      if(sa&&kg!==null&&sa.V>=1.8){
+        // Check if driven by an Arduino pin running tone(pin, freq)
+        let toneFreq=null;
+        for(const pk in cpu.pins){
+          const pq=cpu.pins[pk];
+          if(pq.toneFreq&&sa.src&&sa.src.p===(+pk>=14?'A'+(+pk-14):'D'+pk))toneFreq=pq.toneFreq;
+        }
+        out.on[c.id]=1;
+        out.audio[c.id]={
+          mode:r.isSound,
+          freq:toneFreq||(+c.props.freq||2200),
+          wave:c.props.wave||'square',
+          vol:clamp((c.props.vol!==undefined?+c.props.vol:25)/100,0,1)
+        };
+      }
     }
     // Motors (with real polarity direction!)
     if(r.isMotor){
@@ -2432,12 +2457,70 @@ function render(skipInsp){
   updateWireBar();
   if(!skipInsp){inspect();drawWiresList()}
   debug(lastAnalysis);
+  syncAudio(lastAnalysis);
 }
 function renderFast(){
   drawComps(lastAnalysis);
   drawWires();
   drawOverlay();
   updateHud();
+  syncAudio(lastAnalysis);
+}
+
+/* ==========================================================================
+   WEB AUDIO ENGINE (Real Sound for Buzzers, Sirens, Speakers, Bells & tone!)
+   ========================================================================== */
+let soundOn=true,audioCtx=null,activeVoices={};
+function ensureAudio(){
+  if(typeof AudioContext==='undefined'&&typeof webkitAudioContext==='undefined')return null;
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function stopAllAudio(){
+  Object.keys(activeVoices).forEach(id=>{
+    try{activeVoices[id].osc.stop();activeVoices[id].osc.disconnect();activeVoices[id].gain.disconnect()}catch(_){}
+    delete activeVoices[id];
+  });
+}
+function syncAudio(a){
+  if(!running||!soundOn||!a||!a.audio||!Object.keys(a.audio).length){stopAllAudio();return}
+  const ctx=ensureAudio();if(!ctx)return;
+  // Remove voices that stopped being energized
+  Object.keys(activeVoices).forEach(id=>{
+    if(!a.audio[id]){
+      try{activeVoices[id].osc.stop();activeVoices[id].osc.disconnect();activeVoices[id].gain.disconnect()}catch(_){}
+      delete activeVoices[id];
+    }
+  });
+  const now=ctx.currentTime;
+  Object.entries(a.audio).forEach(([id,spec])=>{
+    let v=activeVoices[id];
+    if(!v){
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type=spec.mode==='siren'?'sawtooth':spec.mode==='bell'?'triangle':spec.wave||'square';
+      gain.gain.setValueAtTime(0.0001,now);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();
+      v=activeVoices[id]={osc,gain};
+    }
+    const baseG=Math.max(0.0001,spec.vol*0.22);
+    if(spec.mode==='siren'){
+      const sweep=650+400*(1+Math.sin(now*4.2));
+      v.osc.frequency.setTargetAtTime(sweep,now,0.03);
+      v.gain.gain.setTargetAtTime(baseG,now,0.03);
+    }else if(spec.mode==='pulse'){
+      const on=Math.floor(now*2.8)%2===0;
+      v.osc.frequency.setTargetAtTime(spec.freq,now,0.01);
+      v.gain.gain.setTargetAtTime(on?baseG:0.0001,now,0.015);
+    }else if(spec.mode==='bell'){
+      const ring=Math.floor(now*14)%2===0;
+      v.osc.frequency.setTargetAtTime(ring?1560:2080,now,0.008);
+      v.gain.gain.setTargetAtTime(ring?baseG:baseG*0.35,now,0.012);
+    }else{
+      v.osc.frequency.setTargetAtTime(clamp(spec.freq,80,6000),now,0.02);
+      v.gain.gain.setTargetAtTime(baseG,now,0.02);
+    }
+  });
 }
 
 /* ==========================================================================
@@ -3245,6 +3328,8 @@ async function execS(list,ctx){
     if(m=q.match(/^pinMode\(\s*(.+?)\s*,\s*(INPUT_PULLUP|INPUT|OUTPUT)\s*\)$/)){cpu.pins[evx(m[1],ctx)]={mode:m[2]==='OUTPUT'?'OUT':m[2]==='INPUT'?'IN':'PULLUP',val:0}}
     else if(m=q.match(/^digitalWrite\(\s*(.+?)\s*,\s*(.+?)\s*\)$/)){const n=evx(m[1],ctx),p=cpu.pins[n];if(!p||p.mode!=='OUT')clog(`digitalWrite(${n}) ignored: pin not set to OUTPUT`,'l-warn');else{p.val=evx(m[2],ctx)?1:0;delete p.pwm}renderFast()}
     else if(m=q.match(/^analogWrite\(\s*(.+?)\s*,\s*(.+?)\s*\)$/)){const n=evx(m[1],ctx),v=clamp(evx(m[2],ctx),0,255);cpu.pins[n]={mode:'OUT',val:v>127?1:0,pwm:v};renderFast()}
+    else if(m=q.match(/^tone\(\s*(.+?)\s*,\s*(.+?)\s*\)$/)){const n=evx(m[1],ctx),f=clamp(evx(m[2],ctx),80,6000);cpu.pins[n]={mode:'OUT',val:1,toneFreq:f};renderFast()}
+    else if(m=q.match(/^noTone\(\s*(.+?)\s*\)$/)){const n=evx(m[1],ctx);if(cpu.pins[n]){cpu.pins[n].val=0;delete cpu.pins[n].toneFreq}renderFast()}
     else if(m=q.match(/^delay\(\s*(.+?)\s*\)$/)){const ms=clamp(evx(m[1],ctx),0,10000);for(let t=0;t<ms&&running;t+=40)await sleep(Math.min(40,ms-t))}
     else if(m=q.match(/^Serial\.begin\(\s*(\d+)\s*\)$/))cpu.baud=+m[1];
     else if(m=q.match(/^Serial\.(print|println)\(([\s\S]*)\)$/)){const a=m[2].trim();let t=/^".*"$/s.test(a)?a.slice(1,-1):String(evx(a||'0',ctx));if(!cpu.baud)clog('Serial.print before Serial.begin()','l-warn');sprint(t,m[1]==='println')}
@@ -3261,6 +3346,7 @@ function compile(src){
 }
 async function startSim(){
   if(running)return;save(true);cpu.pins={};cpu.baud=0;simTime=0;scopeHist={};freqState={};
+  if(soundOn)ensureAudio();
   const mcu=ST.comps.find(c=>c.type==='uno'||c.type==='unor4'||c.type==='nano');
   running=true;setRun(true);
   clearInterval(simTickTimer);
@@ -3277,7 +3363,7 @@ async function startSim(){
   catch(e){if(running){clog('Runtime error: '+e.message,'l-err');stopSim()}}
 }
 function stopSim(){
-  if(!running)return;running=false;clearInterval(simTickTimer);cpu.pins={};setRun(false);
+  if(!running)return;running=false;clearInterval(simTickTimer);cpu.pins={};stopAllAudio();setRun(false);
   clog('Simulation stopped.','l-in');render();
 }
 function setRun(r){$('#simst').textContent=r?'Running':'Stopped';$('#simst').classList.toggle('is-run',!!r);$('#simst').style.color=r?'var(--ok)':'';$('#simst').style.borderColor=r?'var(--ok)':''}
@@ -3355,6 +3441,18 @@ const TPL=[
     addWire(bat,'−',vm2,'−',{color:'#1e242b',width:3,route:'free',pts:[[292,195],[292,183]]});
     addWire(hl,'DO',vm3,'+',{color:'#dc2626',width:3,route:'free',pts:[[276,307],[276,340],[436,340],[436,298]]});
     addWire(bat,'−',vm3,'−',{color:'#1e242b',width:3,route:'free',pts:[[292,195],[292,298]]});
+  }},
+  {n:'Sound & Siren Alarm Lab',d:'Real Web Audio! Flip each switch during Run to hear Active Buzzer, Siren, Pulse Beeper & 8Ω Speaker!',c:'SerialHello',b(){
+    const bat=addComp('bat',20,160,{volts:5});
+    const sw1=addComp('sw',130,40,{on:true}),bz=addComp('buzzer',240,22);
+    const sw2=addComp('sw',130,120,{on:false}),srn=addComp('siren_alarm',240,104);
+    const sw3=addComp('sw',130,200,{on:false}),bp=addComp('beeper_pulse',240,182);
+    const sw4=addComp('sw',130,280,{on:false}),spk=addComp('speaker_8ohm',240,262);
+    [[sw1,bz,'+','−','#f59e0b'],[sw2,srn,'+','−','#ef4444'],[sw3,bp,'+','−','#f97316'],[sw4,spk,'+','−','#38bdf8']].forEach(([sw,d,ap,bp2,col])=>{
+      addWire(bat,'+',sw,'1',{color:'#e53935',width:3.2});
+      addWire(sw,'2',d,ap,{color:col,width:3.2});
+      addWire(d,bp2,bat,'−',{color:'#1e242b',width:3.2});
+    });
   }}
 ];
 
@@ -3396,7 +3494,8 @@ function drawDash(){
     ['linear-gradient(135deg,#b91c1c,#1e293b)','Robotics','2WD + L298N'],
     ['linear-gradient(135deg,#7c3aed,#10b981)','Analog','Op-Amp + DMM'],
     ['linear-gradient(135deg,#0284c7,#6366f1)','Digital','Shift Reg'],
-    ['linear-gradient(135deg,#ea580c,#e11d48)','Live Sensors','Photo Stimuli']
+    ['linear-gradient(135deg,#ea580c,#e11d48)','Live Sensors','Photo Stimuli'],
+    ['linear-gradient(135deg,#f59e0b,#ef4444)','Web Audio','Sound & Siren']
   ];
   $('#dtpl').innerHTML=TPL.map((t,i)=>({t,i})).filter(({t})=>(t.n+t.d).toLowerCase().includes(q)).map(({t,i})=>{
     const[bg,lvl,tag]=TPL_META[i]||['linear-gradient(135deg,#6d5dc4,#18948e)','Circuit','Demo'];
@@ -3473,6 +3572,7 @@ $('#nailBtn').onclick=()=>{nailMode=!nailMode;$('#nailBtn').classList.toggle('on
 $('#beautifyBtn').onclick=beautifyCircuit;
 $('#hintBtn').onclick=()=>{const cs=[...sel].map(i=>ST.comps.find(c=>c.id===i)).filter(Boolean);if(cs.length)openHintModal(cs[0].type);else openHintModal(ST.comps.some(c=>isBB(c.type))?'bb':'uno')};
 $('#photoBtn').onclick=()=>{showPhotos=!showPhotos;$('#photoBtn').textContent=showPhotos?'Photos: On':'Photos: Off';$('#photoBtn').classList.toggle('on',showPhotos);renderFast()};
+if($('#soundBtn'))$('#soundBtn').onclick=()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'Sound: On':'Muted';$('#soundBtn').classList.toggle('on',soundOn);if(!soundOn)stopAllAudio();else{ensureAudio();syncAudio(lastAnalysis)}};
 $('#wireTopBtn').onclick=()=>{wiresOnTop=!wiresOnTop;syncLayerOrder()};
 if($('#mobLib'))$('#mobLib').onclick=()=>{$('#lib').classList.toggle('mob-open');$('#side').classList.remove('mob-open')};
 if($('#mobSide'))$('#mobSide').onclick=()=>{$('#side').classList.toggle('mob-open');$('#lib').classList.remove('mob-open')};
@@ -3955,6 +4055,17 @@ T('Attach','attachedBB persists in JSON save/reload','Hole lock map survives str
   putPin(r,'1',pw(B,'J10'));holeSnap([R]);
   const back=JSON.parse(JSON.stringify(ST)).comps.find(c=>c.id===r);
   return[!!back.attachedBB&&back.attachedBB.bbId===bb&&back.attachedBB.pins['1']==='J10',JSON.stringify(back.attachedBB)];
+}));
+T('Audio','All 7 sound-giving parts energize & output audio spec','Buzzer, passive buzzer, speaker, piezo, siren, beeper & bell',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5});
+  const ids=['buzzer','buzzer_pass','speaker_8ohm','piezo_disc','siren_alarm','beeper_pulse','bell_alarm'].map((t,i)=>{
+    const id=addComp(t,140,i*70);
+    addWire(bat,'+',id,'+');addWire(id,'−',bat,'−');
+    return id;
+  });
+  const A=analyze();
+  const ok=ids.every(id=>A.on[id]&&A.audio[id]&&A.audio[id].freq>0);
+  return[ok,`${ids.filter(id=>A.audio[id]).length}/${ids.length} active audio specs`];
 }));
 window.TRICARD_QA={runTests,TESTS,REG,getState:()=>ST,demoBuild,openTests,beautifyCircuit,getComponentHint,holeSnap,detachFromBB,addWire,addComp,insertNailPoint,scaleWireSlack,flipWireBend,analyze};
 
