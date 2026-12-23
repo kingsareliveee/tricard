@@ -1561,12 +1561,23 @@ const isBB=t=>t==='bb'||t==='bb830'||t==='bb170';
 const samePin=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
 const nmOf=id=>(ST.comps.find(c=>c.id===id)||{name:'?'}).name;
 
+const WIRE_RAND_COLS=['#e53935','#2563eb','#16a34a','#eab308','#f97316','#8b5cf6','#0891b2','#ec4899','#0d9488','#4f46e5','#d97706','#e11d48','#0284c7','#65a30d'];
+let lastRandWireCol='';
+function isGroundPin(cid,pin){
+  const p=String(pin||'').trim();
+  const c=ST.comps.find(x=>x.id===cid);
+  if(c&&c.type==='gnd')return true;
+  return /^(GND\w*|G|−|-|VSS|V-|BN\d*|TN\d*|COIL-)$/i.test(p);
+}
+function nextRandWireColor(){
+  const pool=WIRE_RAND_COLS.filter(c=>c!==lastRandWireCol);
+  const col=pool[Math.floor(Math.random()*pool.length)]||WIRE_RAND_COLS[0];
+  lastRandWireCol=col;
+  return col;
+}
 function autoColor(a,ap,b,bp){
-  const ps=[String(ap||''),String(bp||'')];
-  if(ps.some(p=>/^(GND|G|−|-|VSS|BN|TN)/i.test(p)))return'#1e242b';
-  if(ps.some(p=>/^(5V|3V3|\+|VCC|VDD|VIN|VBUS|TP|BP)/i.test(p)))return'#e53935';
-  if(ps.some(p=>/^(SDA|SCL|TRIG|ECHO|DATA|SIG|OUT|A\d)/i.test(p)))return'#eab308';
-  return activeColor||'#16a34a';
+  if(isGroundPin(a,ap)||isGroundPin(b,bp))return'#1e242b';
+  return nextRandWireColor();
 }
 function addComp(t,x,y,props,rot){
   const r=REG[t];if(!r)throw Error('Unknown component type: '+t);
@@ -2454,7 +2465,7 @@ function updateWireBar(){
     ${w?`<button class="sm" id="wbFlip" title="Flip bend direction">Flip</button><button class="sm danger" id="wbDel">Del</button>`:''}
   `;
   bar.querySelectorAll('[data-wc]').forEach(el=>el.onclick=()=>{
-    if(w){snap();w.color=el.dataset.wc;render()}else{activeColor=el.dataset.wc;updateWireBar();drawOverlay()}
+    if(w){snap();w.color=el.dataset.wc;render()}else{activeColor=el.dataset.wc;if(wiring)wiring.customColor=true;updateWireBar();drawOverlay()}
   });
   $('#wbRoute').onchange=e=>{
     if(w){snap();w.route=e.target.value;render()}else{activeRoute=e.target.value;drawOverlay()}
@@ -3019,7 +3030,7 @@ $('#ws').addEventListener('mousedown',e=>{
   if(pin){
     const ref=[pin.dataset.c,pin.dataset.p];
     if(!wiring){
-      wiring={ref,pts:[],cur:p};
+      wiring={ref,pts:[],cur:p,customColor:false};
       activeColor=autoColor(ref[0],ref[1],'','');
       $('#ws').classList.add('wiring');
       selW=null;sel.clear();
@@ -3031,8 +3042,10 @@ $('#ws').addEventListener('mousedown',e=>{
       toast('Those pins are already connected');wiring=null;$('#ws').classList.remove('wiring');drawOverlay();updateHud();updateWireBar();return;
     }
     snap();sfx('snap');
+    const isGndWire=isGroundPin(wiring.ref[0],wiring.ref[1])||isGroundPin(ref[0],ref[1]);
+    const finalCol=isGndWire?'#1e242b':(wiring.customColor?activeColor:activeColor||nextRandWireColor());
     const wid=addWire(wiring.ref[0],wiring.ref[1],ref[0],ref[1],{
-      pts:wiring.pts,color:activeColor,width:activeWidth,route:wiring.pts.length?'free':activeRoute
+      pts:wiring.pts,color:finalCol,width:activeWidth,route:wiring.pts.length?'free':activeRoute
     });
     wiring=null;$('#ws').classList.remove('wiring');
     selW=wid;render();
