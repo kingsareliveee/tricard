@@ -2554,11 +2554,14 @@ function sfx(k){
   }
 }
 let soundOn=(()=>{try{return localStorage.getItem('tricard.mute')!=='1'}catch(e){return true}})(),audioCtx=null,activeVoices={},audioModTimer=null,lastAudioSpec={};
-['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().then(()=>{if(running&&soundOn&&lastAnalysis)syncAudio(lastAnalysis)}).catch(()=>{})},true));
+['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().then(()=>{if(soundOn&&lastAnalysis)syncAudio(lastAnalysis)}).catch(()=>{});
+  else if(soundOn&&lastAnalysis&&lastAnalysis.audio&&Object.keys(lastAnalysis.audio).length&&!Object.keys(activeVoices).length)syncAudio(lastAnalysis);
+},true));
 function ensureAudio(){
   if(typeof AudioContext==='undefined'&&typeof webkitAudioContext==='undefined')return null;
   if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume().then(()=>{if(running&&soundOn&&lastAnalysis)syncAudio(lastAnalysis)}).catch(()=>{});
+  if(audioCtx.state==='suspended')audioCtx.resume().then(()=>{if(soundOn&&lastAnalysis)syncAudio(lastAnalysis)}).catch(()=>{});
   return audioCtx;
 }
 function stopVoice(id){
@@ -2593,7 +2596,7 @@ function testSoundPreview(c){
   toast(`🔊 Testing ${c.name} (${mode==='siren'?'Siren':mode==='bell'?'Bell':freq+' Hz'})`,1200);
 }
 function tickAudioMod(){
-  if(!running||!soundOn||!audioCtx)return;
+  if(!soundOn||!audioCtx||$('#ed').classList.contains('hide')){stopAllAudio();return}
   const now=audioCtx.currentTime;
   Object.entries(lastAudioSpec).forEach(([id,spec])=>{
     const v=activeVoices[id];if(!v)return;
@@ -2610,7 +2613,10 @@ function tickAudioMod(){
   });
 }
 function syncAudio(a){
-  if(!running||!soundOn||!a||!a.audio||!Object.keys(a.audio).length){stopAllAudio();return}
+  // Behave just like an LED: buzz/play continuously whenever energized by real current!
+  const edHidden=$('#ed').classList.contains('hide');
+  if(!soundOn||edHidden||!a||!a.audio||!Object.keys(a.audio).length){stopAllAudio();return}
+  if(!hasClicked&&!running)return;
   const ctx=ensureAudio();if(!ctx)return;
   lastAudioSpec=a.audio;
   // Remove voices that stopped being energized
@@ -3625,7 +3631,7 @@ function newProject(name,build,code){
   if(build){build();p.comps=ST.comps;p.wires=ST.wires}
   openProject(p);save(true);
 }
-function home(){stopSim();save(true);$('#ed').classList.add('hide');$('#dash').classList.remove('hide');drawDash()}
+function home(){stopSim();stopAllAudio();save(true);$('#ed').classList.add('hide');$('#dash').classList.remove('hide');drawDash()}
 
 function drawDash(){
   const all=Object.values(REG);
