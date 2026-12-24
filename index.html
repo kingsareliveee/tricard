@@ -2,7 +2,11 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6d5dc4">
 <title>त्रि-card V3 — Design. Connect. Simulate. Innovate.</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237565bc'/%3E%3Cstop offset='.5' stop-color='%235b7fe6'/%3E%3Cstop offset='1' stop-color='%231f938d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 16L13 44M36 16L51 44M32 49H47M21 31H41M31 31V42L24 49H17' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='11' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='11' cy='49' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='53' cy='49' r='6' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -276,15 +280,150 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
 .qa-stat.SKIPPED{background:rgba(192,127,18,.15);color:var(--wn)}
 @media(max-width:1040px){#mid{grid-template-columns:190px minmax(0,1fr) 236px}}
 .mob-only{display:none!important}
+#mobBg{display:none}
+#mobNav{display:none}
+#mobFsHint{display:none}
+@keyframes mobSheetUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(max-width:760px){
+  html,body{height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
   .mob-only{display:inline-flex!important}
-  #mid{grid-template-columns:1fr;position:relative}
-  #lib,#side{display:none;position:absolute;top:0;bottom:0;width:min(280px,84vw);z-index:60;box-shadow:var(--shadow)}
-  #lib{left:0}#side{right:0}
+  .mob-hide{display:none!important}
+
+  /* Prevent iOS Safari zoom on input focus */
+  input,select,textarea{font-size:16px!important}
+
+  /* ===== MOBILE DASHBOARD ===== */
+  #dash{height:100dvh;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+  #dash header{
+    padding:calc(8px + env(safe-area-inset-top)) 12px 10px;
+    gap:6px;flex-wrap:wrap;align-items:center;
+  }
+  #dash header .logo{flex:1;min-width:140px}
+  #dash header .logo span{font-size:18px!important}
+  #dash header .logo small{display:none}
+  #dash header .pill{display:none}
+  #dash header input#dsearch{order:10;flex:1 0 100%;max-width:none;width:100%;padding:8px 12px;border-radius:11px}
+  #dash header button{padding:6px 10px;font-size:11.5px;min-height:34px}
+  .wrap{padding:14px 12px calc(22px + env(safe-area-inset-bottom))}
+  .hero-grid{grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+  .hero-panel{padding:16px;border-radius:18px}
+  h1{font-size:25px;line-height:1.15}
+  .hero-panel p{font-size:12.5px;margin-bottom:12px}
+  .hero-panel>.row:first-of-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero-panel>.row:first-of-type button{justify-content:center;width:100%;padding:10px 8px!important;font-size:12px!important;min-height:42px}
+  .hero-showcase{padding:14px;border-radius:18px}
+  .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+  .stat-chip{min-width:0;padding:8px 10px;border-radius:12px;font-size:10.5px}
+  .stat-chip b{font-size:15px}
+  .feat-grid{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}
+  .feat-card{padding:10px 11px;border-radius:12px}
+  .feat-card b{font-size:11.5px}
+  .feat-card small{font-size:10px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .cat-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  h2{font-size:14px;margin:20px 0 10px}
+
+  /* ===== MOBILE EDITOR SHELL (FULLSCREEN APP LAYOUT) ===== */
+  #ed{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden}
+  #tb{
+    padding:calc(6px + env(safe-area-inset-top)) 8px 6px;
+    gap:5px;flex-wrap:nowrap;align-items:center;min-height:46px;
+  }
+  #tb .logo{flex:none}
+  #tb #pname{flex:1;min-width:0;width:auto;font-size:14px!important;padding:5px 9px;border-radius:9px}
+  #tb .sep,#tb [data-a="save"],#tb [data-a="run"],#tb [data-a="stop"],#tb #beautifyBtn,#tb #hintBtn,#tb #photoBtn,#tb #soundBtn,#tb #mobLib,#tb #mobSide{display:none!important}
+  #tb [data-a="undo"],#tb [data-a="redo"]{padding:6px 8px;min-height:34px;font-size:11px;flex:none}
+  #tb #more{margin-left:0;flex:none}
+  #tb #more summary{padding:6px 10px;min-height:34px;display:inline-flex;align-items:center;font-size:11.5px;border-radius:9px}
+  #morep{
+    position:fixed;right:8px;left:8px;top:calc(54px + env(safe-area-inset-top));
+    width:auto;max-height:68dvh;padding:12px;border-radius:16px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:7px;z-index:110;
+  }
+  #morep button,#morep select,#morep .pill{width:100%;justify-content:center;min-height:38px;font-size:11.5px!important;padding:6px 4px}
+  #mobMoreQuick{display:contents!important}
+
+  /* Maximize canvas space on mobile */
+  #mid{grid-template-columns:1fr;position:relative;min-height:0}
+  #wsw{height:100%;width:100%}
+  .ws-hud{left:8px;bottom:8px;font-size:10px;padding:3px 8px;border-radius:99px;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ws-bar{
+    top:8px;left:8px;right:8px;transform:none;max-width:calc(100vw - 16px);
+    overflow-x:auto;justify-content:flex-start;padding:5px 8px;border-radius:12px;gap:6px;
+  }
+  .ws-bar .wswatch{width:22px;height:22px;flex:none}
+
+  /* Backdrop dimmer for bottom sheets */
+  #mobBg.show{display:block;position:fixed;inset:0;background:rgba(15,12,28,.42);z-index:70;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+
+  /* Slide-up rounded bottom sheets for Parts & Inspector & Console */
+  #lib,#side{
+    display:none;position:fixed;left:0;right:0;top:auto;
+    bottom:calc(58px + env(safe-area-inset-bottom));
+    width:100%;height:66dvh;max-height:66dvh;z-index:80;
+    border:1px solid var(--ln);border-bottom:0;border-radius:20px 20px 0 0;
+    background:var(--pm);box-shadow:0 -12px 34px rgba(20,16,38,.28);
+    animation:mobSheetUp .2s var(--ease);
+  }
   #lib.mob-open,#side.mob-open{display:flex}
-  #dash header{padding:10px 14px;flex-wrap:wrap}
-  .wrap{padding:16px}
-  h1{font-size:26px}
+  .mob-sheet-bar{
+    display:flex!important;align-items:center;justify-content:space-between;
+    padding:8px 14px 4px;flex:none;border-bottom:1px solid var(--ln2);position:relative;
+  }
+  .mob-sheet-bar::before{
+    content:'';position:absolute;left:50%;top:5px;transform:translateX(-50%);
+    width:36px;height:4px;border-radius:99px;background:var(--ln);
+  }
+  .mob-sheet-bar b{font-size:12.5px}
+  .mob-sheet-bar button{padding:3px 9px;min-height:28px;border-radius:8px;font-size:12px}
+  #lib .li{padding:9px 10px;border-radius:12px}
+  #lib .cat-h{padding:8px 10px;font-size:11.5px}
+  #insp .fld{grid-template-columns:88px minmax(0,1fr);margin:8px 0}
+  #insp button{min-height:36px}
+  #side .tabs button{min-height:34px;padding:4px 12px;font-size:12px}
+
+  /* Bottom console sheet hidden by default on mobile to keep canvas huge! */
+  #bot{
+    display:none;position:fixed;left:0;right:0;
+    bottom:calc(58px + env(safe-area-inset-bottom));
+    height:48dvh;z-index:80;border-radius:20px 20px 0 0;
+    background:var(--pm);border-top:1px solid var(--ln);
+    box-shadow:0 -12px 34px rgba(20,16,38,.28);
+    animation:mobSheetUp .2s var(--ease);
+  }
+  #bot.mob-open{display:flex!important}
+  #bot .tabs{padding:7px 10px;gap:4px}
+  #bot .tabs #bcol{display:none}
+  #bot .tabs a.pill{display:none}
+
+  /* Fixed thumb-friendly bottom navigation bar */
+  #mobNav{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:center;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:var(--pm);border-top:1px solid var(--ln);
+    box-shadow:0 -6px 20px rgba(32,25,65,.12);
+    z-index:90;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  }
+  #mobNav button{
+    flex-direction:column;justify-content:center;align-items:center;gap:2px;
+    padding:5px 2px;min-height:46px;border-radius:12px;font-size:10px;font-weight:600;
+    border:1px solid transparent;background:transparent;box-shadow:none;
+  }
+  #mobNav button .mi{font-size:16px;line-height:1.1}
+  #mobNav button.on{background:rgba(109,93,196,.14);color:var(--ac);border-color:rgba(109,93,196,.3)}
+  #mobNav button#mobRun{background:linear-gradient(135deg,#258c63,#35b384);color:#fff;box-shadow:0 3px 10px rgba(37,140,99,.32)}
+  #mobNav button#mobRun.is-run{background:linear-gradient(135deg,#c94334,#e36355);box-shadow:0 3px 10px rgba(209,77,61,.32)}
+
+  /* First-tap fullscreen hint pill on mobile */
+  #mobFsHint{
+    display:flex;align-items:center;gap:8px;position:fixed;
+    top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    background:rgba(20,18,32,.92);color:#fff;border:1px solid rgba(147,132,224,.5);
+    padding:7px 14px;border-radius:99px;font-size:11.5px;font-weight:600;
+    z-index:160;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;
+  }
+  #modal{padding:10px;align-items:flex-end}
+  #modal>div{border-radius:20px 20px 14px 14px;padding:16px;max-height:86dvh}
 }
 @media print{body>*:not(#printarea){display:none!important}}
 #nl-badge-frame{display:none!important}
@@ -320,6 +459,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     <button id="dqa">QA Tests</button>
     <button id="dtheme">Theme</button>
     <button id="dhelp">Shortcuts</button>
+    <button id="mobFsDash" class="mob-only" title="Toggle fullscreen">⛶</button>
     <span class="pill">Single-File Local</span>
   </header>
   <div class="wrap">
@@ -427,6 +567,14 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     <button id="mobLib" class="mob-only" title="Toggle parts library">Parts</button>
     <button id="mobSide" class="mob-only" title="Toggle inspector">Insp</button>
     <details id="more"><summary>More ▾</summary><div id="morep">
+      <div id="mobMoreQuick" class="mob-only">
+        <button data-a="save">💾 Save</button>
+        <button id="mobBeautify">✨ Beautify</button>
+        <button id="mobHint">? Hint</button>
+        <button id="mobPhoto">Photos</button>
+        <button id="mobSound">Sound</button>
+        <button id="mobFsMore">⛶ Full</button>
+      </div>
       <button data-a="copy" title="Copy (Ctrl+C)">Copy</button>
       <button data-a="paste" title="Paste (Ctrl+V)">Paste</button>
       <button data-a="dup" title="Duplicate (Ctrl+D)">Dup</button>
@@ -454,6 +602,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
   </div>
   <div id="mid">
     <div id="lib">
+      <div class="mob-sheet-bar mob-only"><b>Parts Library</b><button id="mobLibClose">✕</button></div>
       <div class="lib-top">
         <input id="lsearch" placeholder="Search 300+ parts…" aria-label="Search components">
         <div class="row" style="gap:4px">
@@ -495,6 +644,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
       <div class="ws-hud" id="wshud">100% · 0 parts · 0 wires</div>
     </div>
     <div id="side">
+      <div class="mob-sheet-bar mob-only"><b>Inspector &amp; Code</b><button id="mobSideClose">✕</button></div>
       <div class="tabs">
         <button data-st="insp" class="on">Inspector</button>
         <button data-st="code">Code</button>
@@ -514,6 +664,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     </div>
   </div>
   <div id="bot">
+    <div class="mob-sheet-bar mob-only"><b>Console &amp; Monitor</b><button id="mobBotClose">✕</button></div>
     <div class="tabs">
       <button data-bt="con" class="on">Console</button>
       <button data-bt="ser">Serial monitor</button>
@@ -537,6 +688,14 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
     </div>
     <div class="pane hide" id="dbg"></div>
   </div>
+  <div id="mobBg"></div>
+  <nav id="mobNav" aria-label="Mobile navigation">
+    <button id="mobNavParts"><span class="mi">🧩</span><span>Parts</span></button>
+    <button id="mobNavInsp"><span class="mi">🔧</span><span>Insp</span></button>
+    <button id="mobRun"><span class="mi">▶</span><span>Run</span></button>
+    <button id="mobNavBot"><span class="mi">📊</span><span>Log</span></button>
+    <button id="mobNavFs"><span class="mi">⛶</span><span>Full</span></button>
+  </nav>
 </div>
 <div id="modal" class="hide"><div id="mbody"></div></div>
 
@@ -545,7 +704,7 @@ kbd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:0 
 /* ==========================================================================
    TRICARD V3 — SINGLE-FILE ELECTRONICS, ROBOTICS & CIRCUIT SIMULATION STUDIO
    ========================================================================== */
-const LS='tricard.projects.v1',PITCH=12,MM_PER_PX=2.54/PITCH;
+const LS='tricard.projects.v1',LS_RECENT='tricard.recent.v1',PITCH=12,MM_PER_PX=2.54/PITCH;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -766,32 +925,69 @@ BODY.ldr=c=>`<path d="M12 24V34M36 24V34" stroke="#c0c7d1" stroke-width="2"/><re
 def('ntc',{name:'NTC Thermistor (10kΩ)',cat:'Resistors & Passives',sim:'level2',bbFit:true,w:36,h:36,pins:[{n:'1',x:12,y:36,s:'B'},{n:'2',x:24,y:36,s:'B'}],props:{temp:{t:'rng',d:25,min:-20,max:120}},desc:'Negative temperature coefficient thermistor (12 px breadboard pitch).',pkg:'Disc',pre:'TH'});
 BODY.ntc=c=>`<path d="M12 26V36M24 26V36" stroke="#c0c7d1" stroke-width="2"/><circle cx="18" cy="14" r="11" fill="#1e293b" stroke="#475569" stroke-width="1.4"/><text x="18" y="16" font-size="6" fill="#fff" text-anchor="middle">NTC</text><text x="18" y="22" font-size="5" fill="#94a3b8" text-anchor="middle">${c.props.temp}°C</text>`;
 
-def('ptc',{name:'PTC Thermistor / Fuse',cat:'Resistors & Passives',sim:'level2',bbFit:true,w:36,h:36,pins:[{n:'1',x:12,y:36,s:'B'},{n:'2',x:24,y:36,s:'B'}],props:{temp:{t:'rng',d:25,min:-20,max:120}},desc:'Positive temperature coefficient thermistor (12 px breadboard pitch).',pkg:'Disc',pre:'PTC'});
-BODY.ptc=c=>`<path d="M12 26V36M24 26V36" stroke="#c0c7d1" stroke-width="2"/><circle cx="18" cy="14" r="11" fill="#f59e0b" stroke="#b45309" stroke-width="1.4"/><text x="18" y="16.5" font-size="6" fill="#1e293b" font-weight="700" text-anchor="middle">PTC</text>`;
+def('ptc',{name:'PTC Thermistor / Fuse',cat:'Resistors & Passives',sim:'level2',bbFit:true,w:36,h:36,pins:[{n:'1',x:12,y:36,s:'B'},{n:'2',x:24,y:36,s:'B'}],props:{temp:{t:'rng',d:25,min:-20,max:120},tripI:{t:'num',d:0.5}},desc:'Resettable PTC polyfuse / positive temp coefficient thermistor. Self-limits current when tripped or overheated!',pkg:'Disc',pre:'PTC'});
+BODY.ptc=(c,s)=>{const tr=s&&s.tripped;return`<path d="M12 26V36M24 26V36" stroke="#c0c7d1" stroke-width="2"/><circle cx="18" cy="14" r="11" fill="${tr?'#ef4444':'#f59e0b'}" stroke="${tr?'#991b1b':'#b45309'}" stroke-width="1.4"/><text x="18" y="16.5" font-size="5.8" fill="${tr?'#fff':'#1e293b'}" font-weight="700" text-anchor="middle">${tr?'TRIP!':'PTC'}</text>`};
 
-function makeCap(id,name,pkg,uF,col,polar){
-  def(id,{name,cat:'Resistors & Passives',sim:'ref',bbFit:true,w:36,h:40,pins:[{n:polar?'+':'1',x:12,y:40,s:'B'},{n:polar?'−':'2',x:24,y:40,s:'B'}],props:{uF:{t:'txt',d:uF}},desc:`${name} (12 px = 2.54 mm breadboard pitch). Reference-only in DC simulator.`,pkg,pre:'C'});
-  BODY[id]=c=>polar
-    ?`<path d="M12 30V40M24 30V40" stroke="#c0c7d1" stroke-width="2.2"/><rect x="5" y="4" width="26" height="27" rx="5" fill="${col}" stroke="#1e293b"/><rect x="24" y="4" width="7" height="27" rx="2" fill="#e2e8f0" opacity=".8"/><text x="27.5" y="19" font-size="8" fill="#1e293b" text-anchor="middle">−</text><text x="14" y="20" font-size="6" fill="#fff" text-anchor="middle">${esc(c.props.uF)}</text>`
-    :`<path d="M12 26V40M24 26V40" stroke="#c0c7d1" stroke-width="2"/><ellipse cx="18" cy="15" rx="13" ry="12" fill="${col}" stroke="#92400e" stroke-width="1"/><text x="18" y="17.5" font-size="6" fill="#1e293b" font-weight="700" text-anchor="middle">${esc(c.props.uF)}</text>`;
+function parseCapF(s){
+  if(typeof s==='number')return Math.max(1e-12,s);
+  const m=String(s||'100uF').trim().replace(/µ/g,'u').match(/^([\d.]+)\s*(p|n|u|m|k)?\s*f?$/i);
+  if(!m)return 100e-6;
+  const v=parseFloat(m[1])||100;
+  const mult={p:1e-12,n:1e-9,u:1e-6,m:1e-3,k:1e3}[(m[2]||'').toLowerCase()]||1;
+  return Math.max(1e-12,v*mult);
 }
-makeCap('cap','Ceramic Capacitor (100nF)','Disc','100nF','#eab308',false);
-makeCap('cap_elec','Electrolytic Capacitor (100µF)','Radial','100uF','#1d4ed8',true);
-makeCap('cap_tant','Tantalum Capacitor (10µF)','Bead','10uF','#d97706',true);
-makeCap('cap_film','Film Capacitor (1µF)','Box','1uF','#dc2626',false);
-makeCap('supercap','Supercapacitor (1F 5.5V)','Super','1F','#0f766e',true);
+function fmtCap(f){
+  if(f>=1)return(f%1?f.toFixed(2):f)+'F';
+  if(f>=1e-3)return(f*1e3).toFixed(f<0.01?1:0)+'mF';
+  if(f>=1e-6)return(f*1e6).toFixed(f<10e-6?1:0)+'µF';
+  if(f>=1e-9)return(f*1e9).toFixed(0)+'nF';
+  return(f*1e12).toFixed(0)+'pF';
+}
+function makeCap(id,name,pkg,uF,col,polar,maxV=16){
+  def(id,{name,cat:'Resistors & Passives',sim:'level1',isCap:true,capPolar:!!polar,capMaxV:maxV,bbFit:true,w:36,h:44,pins:[{n:polar?'+':'1',x:12,y:44,s:'B',role:polar?'anode':'passive'},{n:polar?'−':'2',x:24,y:44,s:'B',role:polar?'cathode':'passive'}],props:{uF:{t:'txt',d:uF},maxV:{t:'num',d:maxV}},desc:`${name}. Simulated RC charging & discharging! Stores energy to slowly fade LEDs ON/OFF (τ = R·C). Rated ${maxV}V.`,pkg,pre:'C'});
+  BODY[id]=(c,s)=>{
+    const st=s&&s.capV!==undefined?s:null;
+    const v=st?Math.abs(st.capV):0;
+    const pct=st?clamp(v/Math.max(1,st.capRefV||5),0,1):0;
+    const fillH=Math.round(pct*21);
+    const barCol=st&&st.capMode==='charge'?'#facc15':st&&st.capMode==='discharge'?'#22d3ee':st&&st.capRev?'#ef4444':'#22c55e';
+    const vTxt=st&&v>0.04?v.toFixed(1)+'V':esc(c.props.uF);
+    if(polar){
+      return`<path d="M12 31V44M24 31V44" stroke="#c0c7d1" stroke-width="2.2"/>`+
+        `<rect x="5" y="4" width="26" height="28" rx="5" fill="${col}" stroke="${st&&st.capRev?'#ef4444':'#1e293b'}" stroke-width="${st&&st.capRev?1.8:1}"/>`+
+        `<rect x="24" y="4" width="7" height="28" rx="2" fill="#e2e8f0" opacity=".82"/>`+
+        (pct>0.01?`<rect x="7" y="${29-fillH}" width="15" height="${fillH}" rx="2" fill="${barCol}" opacity=".75"/>`:'')+
+        `<text x="27.5" y="20" font-size="8" fill="#1e293b" text-anchor="middle">−</text>`+
+        `<text x="14.5" y="20" font-size="5.6" font-weight="700" fill="#fff" text-anchor="middle">${vTxt}</text>`+
+        (st&&st.capMode==='discharge'?`<circle cx="18" cy="18" r="16" fill="none" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>`:'')+
+        (st&&st.capMode==='charge'?`<circle cx="18" cy="18" r="16" fill="none" stroke="#facc15" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>`:'');
+    }
+    return`<path d="M12 27V44M24 27V44" stroke="#c0c7d1" stroke-width="2"/>`+
+      `<ellipse cx="18" cy="16" rx="13" ry="12" fill="${col}" stroke="#92400e" stroke-width="1"/>`+
+      (pct>0.02?`<ellipse cx="18" cy="16" rx="${11*pct}" ry="${10*pct}" fill="${barCol}" opacity=".55"/>`:'')+
+      `<text x="18" y="18.5" font-size="5.8" fill="#1e293b" font-weight="700" text-anchor="middle">${vTxt}</text>`;
+  };
+}
+makeCap('cap','Ceramic Capacitor (100nF)','Disc','100nF','#eab308',false,50);
+makeCap('cap_elec','Electrolytic Capacitor (100µF)','Radial','100uF','#1d4ed8',true,25);
+makeCap('cap_470','Electrolytic Capacitor (470µF)','Radial','470uF','#1e40af',true,25);
+makeCap('cap_1000','Electrolytic Capacitor (1000µF)','Radial','1000uF','#172554',true,16);
+makeCap('cap_2200','Electrolytic Capacitor (2200µF)','Radial','2200uF','#0f172a',true,16);
+makeCap('cap_tant','Tantalum Capacitor (10µF)','Bead','10uF','#d97706',true,16);
+makeCap('cap_film','Film Capacitor (1µF)','Box','1uF','#dc2626',false,63);
+makeCap('supercap','Supercapacitor (1F 5.5V)','Super','1F','#0f766e',true,5.5);
 
-def('inductor',{name:'Inductor (100µH)',cat:'Resistors & Passives',sim:'ref',w:60,h:28,pins:[{n:'1',x:0,y:14,s:'L'},{n:'2',x:60,y:14,s:'R'}],props:{uH:{t:'txt',d:'100uH'}},desc:'Fixed inductor coil (reference only).',pkg:'Axial',pre:'L'});
-BODY.inductor=c=>`<path d="M0 14H10M50 14H60" stroke="#c0c7d1" stroke-width="2"/><rect x="10" y="6" width="40" height="16" rx="6" fill="#0d9488" stroke="#115e59"/><path d="M14 14C17 6,21 6,24 14C27 6,31 6,34 14C37 6,41 6,44 14" stroke="#f59e0b" stroke-width="2.2" fill="none"/>`;
+def('inductor',{name:'Inductor (100µH)',cat:'Resistors & Passives',sim:'level1',isInductor:true,w:60,h:28,pins:[{n:'1',x:0,y:14,s:'L'},{n:'2',x:60,y:14,s:'R'}],props:{uH:{t:'txt',d:'100mH'}},desc:'Inductor coil: opposes sudden current changes (RL ramp-up) & generates a flyback voltage spike when switched off without a flyback diode!',pkg:'Axial',pre:'L'});
+BODY.inductor=(c,s)=>{const fb=s&&s.flyback>0.5,mag=s&&s.indI>0.005;return`${fb?`<ellipse cx="30" cy="14" rx="28" ry="13" fill="#facc15" opacity=".42" filter="url(#glow)"/>`:''}<path d="M0 14H10M50 14H60" stroke="#c0c7d1" stroke-width="2"/><rect x="10" y="6" width="40" height="16" rx="6" fill="${mag?'#0f766e':'#0d9488'}" stroke="${fb?'#facc15':'#115e59'}" stroke-width="${fb?1.8:1}"/><path d="M14 14C17 6,21 6,24 14C27 6,31 6,34 14C37 6,41 6,44 14" stroke="${fb?'#fef08a':'#f59e0b'}" stroke-width="2.2" fill="none"/>${fb?`<text x="30" y="4" font-size="5.5" font-weight="700" fill="#dc2626" text-anchor="middle">⚡${s.flyback.toFixed(0)}V</text>`:''}`};
 
-def('transformer',{name:'Transformer (Step-Down)',cat:'Resistors & Passives',sim:'ref',w:72,h:48,pins:[{n:'P1',x:0,y:12,s:'L'},{n:'P2',x:0,y:36,s:'L'},{n:'S1',x:72,y:12,s:'R'},{n:'S2',x:72,y:36,s:'R'}],desc:'Mains/signal isolation step-down transformer (12 px grid).',pkg:'E-Core',pre:'T'});
-BODY.transformer=()=>`<rect x="10" y="3" width="52" height="42" rx="4" fill="#d97706" stroke="#78350f"/><rect x="24" y="3" width="24" height="42" fill="#475569" stroke="#1e293b"/><path d="M0 12H16M0 36H16M56 12H72M56 36H72" stroke="#c0c7d1" stroke-width="2.4"/><line x1="33" y1="7" x2="33" y2="41" stroke="#94a3b8" stroke-width="2"/><line x1="39" y1="7" x2="39" y2="41" stroke="#94a3b8" stroke-width="2"/>`;
+def('transformer',{name:'Transformer (Step-Down)',cat:'Resistors & Passives',sim:'level1',isTransformer:true,w:72,h:48,pins:[{n:'P1',x:0,y:12,s:'L'},{n:'P2',x:0,y:36,s:'L'},{n:'S1',x:72,y:12,s:'R'},{n:'S2',x:72,y:36,s:'R'}],props:{ratio:{t:'num',d:0.5}},desc:'Isolated AC step-down/step-up transformer. Blocks steady DC; scales AC/pulsed signals by turns ratio (default 0.5×).',pkg:'E-Core',pre:'T'});
+BODY.transformer=(c,s)=>`<rect x="10" y="3" width="52" height="42" rx="4" fill="#d97706" stroke="#78350f"/><rect x="24" y="3" width="24" height="42" fill="#475569" stroke="#1e293b"/><path d="M0 12H16M0 36H16M56 12H72M56 36H72" stroke="#c0c7d1" stroke-width="2.4"/><line x1="33" y1="7" x2="33" y2="41" stroke="${s&&s.acOn?'#38bdf8':'#94a3b8'}" stroke-width="2"/><line x1="39" y1="7" x2="39" y2="41" stroke="${s&&s.acOn?'#38bdf8':'#94a3b8'}" stroke-width="2"/><text x="36" y="42" font-size="5.5" fill="#fff" font-weight="700" text-anchor="middle">${Number(c.props.ratio||0.5).toFixed(2)}×</text>`;
 
-def('crystal',{name:'Crystal Oscillator (16MHz)',cat:'Resistors & Passives',sim:'ref',bbFit:true,w:48,h:32,pins:[{n:'1',x:12,y:32,s:'B'},{n:'2',x:36,y:32,s:'B'}],props:{freq:{t:'txt',d:'16MHz'}},desc:'HC-49S quartz crystal resonator (24 px = 2 breadboard holes). Reference only.',pkg:'HC-49S',pre:'Y'});
-BODY.crystal=c=>`<path d="M12 24V32M36 24V32" stroke="#94a3b8" stroke-width="2.2"/><rect x="4" y="4" width="40" height="20" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/><text x="24" y="16.5" font-size="7" font-weight="700" fill="#1e293b" text-anchor="middle">${esc(c.props.freq)}</text>`;
+def('crystal',{name:'Crystal Oscillator (16MHz)',cat:'Resistors & Passives',sim:'level1',isCrystal:true,bbFit:true,w:48,h:32,pins:[{n:'1',x:12,y:32,s:'B'},{n:'2',x:36,y:32,s:'B'}],props:{freq:{t:'txt',d:'16MHz'},simHz:{t:'rng',d:4,min:1,max:10}},desc:'HC-49S quartz crystal resonator (24 px = 2 breadboard holes). Outputs precision clock oscillation!',pkg:'HC-49S',pre:'Y'});
+BODY.crystal=(c,s)=>`<path d="M12 24V32M36 24V32" stroke="#94a3b8" stroke-width="2.2"/><rect x="4" y="4" width="40" height="20" rx="10" fill="#cbd5e1" stroke="${s?'#0ea5e9':'#64748b'}" stroke-width="1.4"/><text x="24" y="16.5" font-size="7" font-weight="700" fill="#1e293b" text-anchor="middle">${esc(c.props.freq)}</text>`;
 
-def('resonator',{name:'Ceramic Resonator (16MHz)',cat:'Resistors & Passives',sim:'ref',w:42,h:32,pins:[{n:'1',x:9,y:32,s:'B'},{n:'GND',x:21,y:32,s:'B'},{n:'2',x:33,y:32,s:'B'}],desc:'3-pin ceramic resonator with built-in load capacitors (reference only).',pkg:'ZTT',pre:'CR'});
-BODY.resonator=()=>`<path d="M9 22V32M21 22V32M33 22V32" stroke="#c0c7d1" stroke-width="2"/><rect x="4" y="4" width="34" height="19" rx="5" fill="#2563eb" stroke="#1e3a8a"/><text x="21" y="16" font-size="6.5" fill="#fff" text-anchor="middle">16.0M</text>`;
+def('resonator',{name:'Ceramic Resonator (16MHz)',cat:'Resistors & Passives',sim:'level1',isCrystal:true,w:42,h:32,pins:[{n:'1',x:9,y:32,s:'B'},{n:'GND',x:21,y:32,s:'B'},{n:'2',x:33,y:32,s:'B'}],props:{freq:{t:'txt',d:'16MHz'},simHz:{t:'rng',d:4,min:1,max:10}},desc:'3-pin ceramic resonator with built-in load capacitors. Oscillates when GND is connected!',pkg:'ZTT',pre:'CR'});
+BODY.resonator=(c,s)=>`<path d="M9 22V32M21 22V32M33 22V32" stroke="#c0c7d1" stroke-width="2"/><rect x="4" y="4" width="34" height="19" rx="5" fill="#2563eb" stroke="${s?'#38bdf8':'#1e3a8a'}" stroke-width="${s?1.6:1}"/><text x="21" y="16" font-size="6.5" fill="#fff" text-anchor="middle">16.0M</text>`;
 
 /* ==========================================================================
    PART 3B — DIODES, RECTIFIERS & LEDs
@@ -805,15 +1001,22 @@ makeDiode('1n4001','1N4001 Diode (50V 1A)','#1e242b','#d1d5db',0.7,'Standard 1A 
 makeDiode('1n4007','1N4007 Diode (1000V 1A)','#1e242b','#d1d5db',0.7,'Standard 1A 1000V rectifier diode.');
 makeDiode('1n4148','1N4148 Signal Diode','#f97316','#111827',0.65,'Fast switching small-signal glass diode.');
 makeDiode('1n5819','1N5819 Schottky Diode','#1e242b','#eab308',0.35,'Low-forward-drop 1A 40V Schottky diode.');
-makeDiode('zener','Zener Diode (5.1V)','#dc2626','#111827',0.7,'5.1V voltage reference / clamping Zener diode.');
+makeDiode('zener','Zener Diode (5.1V)','#dc2626','#111827',0.7,'Voltage reference / clamping Zener diode — clamps reverse voltage at Vz (default 5.1V)!');
+REG.zener.props={vz:{t:'num',d:5.1}};REG.zener.isZener=true;
+BODY.zener=(c,s)=>`<path d="M0 12H12M48 12H60" stroke="#c0c7d1" stroke-width="2.4"/><rect x="12" y="4" width="36" height="16" rx="4" fill="${s&&s.clamping?'#ef4444':'#dc2626'}" stroke="${s&&s.clamping?'#facc15':'#111'}" stroke-width="${s&&s.clamping?1.6:.8}"/><rect x="38" y="4" width="6" height="16" fill="#111827"/><text x="24" y="15" font-size="5.8" fill="#fff" text-anchor="middle">${Number(c.props.vz||5.1).toFixed(1)}V</text>`;
 makeDiode('schottky','Schottky Diode (SS14)','#1f2937','#facc15',0.35,'Fast low-Vf Schottky barrier diode.');
-makeDiode('tvs','TVS Diode (1.5KE)','#1e293b','#38bdf8',0.7,'Transient voltage suppressor protection diode.');
-makeDiode('photodiode','Photodiode','#0f172a','#cbd5e1',0.6,'Light-sensing PN/PIN photodiode.');
-makeDiode('varactor','Varactor Diode','#334155','#38bdf8',0.7,'Voltage-controlled variable capacitance diode.');
+makeDiode('tvs','TVS Diode (1.5KE)','#1e293b','#38bdf8',0.7,'Transient voltage suppressor — clamps voltage spikes above Vclamp (default 12V)!');
+REG.tvs.props={vclamp:{t:'num',d:12}};REG.tvs.isTvs=true;
+BODY.tvs=(c,s)=>`<path d="M0 12H12M48 12H60" stroke="#c0c7d1" stroke-width="2.4"/><rect x="12" y="4" width="36" height="16" rx="4" fill="${s&&s.clamping?'#0284c7':'#1e293b'}" stroke="${s&&s.clamping?'#facc15':'#111'}" stroke-width="${s&&s.clamping?1.8:.8}"/><rect x="38" y="4" width="6" height="16" fill="#38bdf8"/><text x="24" y="15" font-size="5.5" fill="#fff" text-anchor="middle">${s&&s.clamping?'CLAMP!':'TVS'}</text>`;
+makeDiode('photodiode','Photodiode','#0f172a','#cbd5e1',0.6,'Light-sensing PN/PIN photodiode. Reacts to Sun/Flashlight/Flame stimuli or Light % slider!');
+REG.photodiode.sim='level2';REG.photodiode.props={light:{t:'rng',d:20,min:0,max:100}};REG.photodiode.isPhotodiode=true;
+makeDiode('varactor','Varactor Diode','#334155','#38bdf8',0.7,'Voltage-controlled variable capacitance diode — capacitance C(V) drops as reverse bias rises!');
+REG.varactor.isVaractor=true;
+BODY.varactor=(c,s)=>`<path d="M0 12H12M48 12H60" stroke="#c0c7d1" stroke-width="2.4"/><rect x="12" y="4" width="36" height="16" rx="4" fill="#334155" stroke="#111" stroke-width=".8"/><rect x="38" y="4" width="6" height="16" fill="#38bdf8"/><text x="25" y="14.5" font-size="5.2" fill="#fff" text-anchor="middle">${s&&s.capPF?s.capPF.toFixed(0)+'pF':'VAR'}</text>`;
 makeDiode('si_rect','Silicon Rectifier (1N5408)','#1e242b','#e5e7eb',0.75,'3A high-current silicon rectifier diode.');
 
-def('bridge_rect',{name:'Bridge Rectifier (DB107/KBPC)',cat:'Diodes & LEDs',sim:'ref',bbFit:true,w:60,h:48,pins:[{n:'AC1',x:0,y:12,s:'L'},{n:'AC2',x:0,y:36,s:'L'},{n:'+',x:60,y:12,s:'R'},{n:'−',x:60,y:36,s:'R'}],desc:'Full-wave bridge rectifier module (exact 12 px breadboard pitch).',pkg:'DIP-4',pre:'BR'});
-BODY.bridge_rect=()=>`<rect x="8" y="4" width="44" height="40" rx="5" fill="#1e242b" stroke="#475569"/><path d="M0 12H8M0 36H8M52 12H60M52 36H60" stroke="#c0c7d1" stroke-width="2.4"/><path d="M30 12L42 24L30 36L18 24Z" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="30" y="27" font-size="6.5" fill="#fff" text-anchor="middle">BR</text>`;
+def('bridge_rect',{name:'Bridge Rectifier (DB107/KBPC)',cat:'Diodes & LEDs',sim:'level1',isBridge:true,bbFit:true,w:60,h:48,pins:[{n:'AC1',x:0,y:12,s:'L'},{n:'AC2',x:0,y:36,s:'L'},{n:'+',x:60,y:12,s:'R'},{n:'−',x:60,y:36,s:'R'}],desc:'Full-wave bridge rectifier! Always outputs positive DC on + and negative on − regardless of AC1/AC2 polarity (~1.4V diode drop).',pkg:'DIP-4',pre:'BR'});
+BODY.bridge_rect=(c,s)=>`<rect x="8" y="4" width="44" height="40" rx="5" fill="#1e242b" stroke="${s?'#22c55e':'#475569'}" stroke-width="${s?1.6:1}"/><path d="M0 12H8M0 36H8M52 12H60M52 36H60" stroke="#c0c7d1" stroke-width="2.4"/><path d="M30 12L42 24L30 36L18 24Z" fill="none" stroke="${s?'#4ade80':'#94a3b8'}" stroke-width="1.4"/><text x="30" y="27" font-size="6.5" fill="#fff" text-anchor="middle">BR</text>`;
 
 function makeLed(id,name,colKey,desc){
   const col=LEDC[colKey]||'#ff3b4f';
@@ -837,11 +1040,21 @@ makeRgb('rgb_led','RGB LED (Common Cathode)','CC');
 makeRgb('rgb_ca','RGB LED (Common Anode)','CA');
 makeRgb('rgb_cc','RGB LED (CC Explicit)','CC');
 
-def('ws2812b',{name:'WS2812B NeoPixel LED',cat:'Diodes & LEDs',sim:'ref',bbFit:true,w:48,h:48,pins:[{n:'VDD',x:0,y:12,s:'L'},{n:'DOUT',x:0,y:36,s:'L'},{n:'DIN',x:48,y:36,s:'R'},{n:'GND',x:48,y:12,s:'R'}],desc:'Addressable 5050 RGB LED with integrated WS2812B driver (12 px grid).',pkg:'5050 SMD',pre:'PX'});
-BODY.ws2812b=()=>`<rect x="4" y="4" width="40" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/><circle cx="24" cy="22" r="11" fill="#fef08a" stroke="#eab308" stroke-width="1.4"/><circle cx="24" cy="22" r="4" fill="#1e293b"/>`;
+def('ws2812b',{name:'WS2812B NeoPixel LED',cat:'Diodes & LEDs',sim:'level1',isNeo:true,bbFit:true,w:48,h:48,pins:[{n:'VDD',x:0,y:12,s:'L'},{n:'DOUT',x:0,y:36,s:'L'},{n:'DIN',x:48,y:36,s:'R'},{n:'GND',x:48,y:12,s:'R'}],props:{color:{t:'txt',d:'#38bdf8'},bright:{t:'rng',d:90,min:0,max:100}},desc:'Addressable 5050 RGB LED with integrated WS2812B driver. Glows in chosen color when VDD≥3.5V & GND connected!',pkg:'5050 SMD',pre:'PX'});
+BODY.ws2812b=(c,s)=>{const col=s?c.props.color||'#38bdf8':'#fef08a';const op=s?clamp((+c.props.bright||90)/100,0.1,1):.55;return`<rect x="4" y="4" width="40" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>${s?`<circle cx="24" cy="22" r="22" fill="${esc(col)}" opacity="${(op*0.65).toFixed(2)}" filter="url(#glow)"/>`:''}<circle cx="24" cy="22" r="11" fill="${esc(col)}" fill-opacity="${op}" stroke="#64748b" stroke-width="1.2"/><circle cx="24" cy="22" r="3.5" fill="#1e293b"/>`};
 
-def('led_strip',{name:'Addressable LED Strip (8 px)',cat:'Diodes & LEDs',sim:'ref',w:180,h:34,pins:[{n:'5V',x:0,y:8,s:'L'},{n:'DIN',x:0,y:17,s:'L'},{n:'GND',x:0,y:26,s:'L'}],desc:'WS2812B 8-LED strip segment (reference only).',pkg:'Strip',pre:'STR'});
-BODY.led_strip=()=>`<rect x="2" y="4" width="176" height="26" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>`+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${16+i*20}" y="10" width="12" height="14" rx="2" fill="#e2e8f0" stroke="#64748b"/><circle cx="${22+i*20}" cy="17" r="4" fill="${['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'][i]}"/>`).join('');
+def('led_strip',{name:'Addressable LED Strip (8 px)',cat:'Diodes & LEDs',sim:'level1',isLedStrip:true,w:180,h:34,pins:[{n:'5V',x:0,y:8,s:'L'},{n:'DIN',x:0,y:17,s:'L'},{n:'GND',x:0,y:26,s:'L'}],props:{mode:{t:'sel',o:['rainbow','chase','solid'],d:'rainbow'},color:{t:'txt',d:'#38bdf8'}},desc:'WS2812B 8-LED strip! Animates rainbow, chase, or solid color when powered with 5V & GND.',pkg:'Strip',pre:'STR'});
+BODY.led_strip=(c,s)=>{
+  const pal=['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+  const step=s?Math.floor((s.t||0)*5):0;
+  return`<rect x="2" y="4" width="176" height="26" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>`+[0,1,2,3,4,5,6,7].map(i=>{
+    const on=!!s;
+    const mode=c.props.mode||'rainbow';
+    const col=mode==='solid'?(c.props.color||'#38bdf8'):pal[(i+step)%8];
+    const lit=on&&(mode!=='chase'||((i+step)%3===0));
+    return`<rect x="${16+i*20}" y="10" width="12" height="14" rx="2" fill="#e2e8f0" stroke="#64748b"/>${lit?`<circle cx="${22+i*20}" cy="17" r="9" fill="${esc(col)}" opacity=".45" filter="url(#glow)"/>`:''}<circle cx="${22+i*20}" cy="17" r="4" fill="${esc(col)}" opacity="${lit?1:.28}"/>`;
+  }).join('');
+};
 
 /* ==========================================================================
    PART 3C — TRANSISTORS & MOSFETs (Part-specific verified pinouts!)
@@ -910,7 +1123,7 @@ const OP_DIP=[
   ['lm339','LM339 Quad Comparator','Four open-collector comparators, DIP-14.',['OUT2','OUT1','VCC','IN1-','IN1+','IN2-','IN2+','IN3-','IN3+','IN4-','IN4+','GND','OUT4','OUT3'],{sim:'level1',opamp:{vcc:'VCC',gnd:'GND',secs:[['IN1+','IN1-','OUT1'],['IN2+','IN2-','OUT2'],['IN3+','IN3-','OUT3'],['IN4+','IN4-','OUT4']]}}],
   ['lm393','LM393 Dual Comparator','Two open-collector comparators, DIP-8.',['OUT1','IN1-','IN1+','GND','IN2+','IN2-','OUT2','VCC'],{sim:'level1',opamp:{vcc:'VCC',gnd:'GND',secs:[['IN1+','IN1-','OUT1'],['IN2+','IN2-','OUT2']]}}],
   ['lm311','LM311 Comparator','Fast single voltage comparator, DIP-8.',['GND','IN+','IN-','V-','BAL','STROBE','OUT','V+'],{sim:'level1',opamp:{vcc:'V+',gnd:'V-',secs:[['IN+','IN-','OUT']]}}],
-  ['lm386','LM386 Audio Amp','Low-voltage audio power amplifier (gain 20–200), DIP-8.',['GAIN1','IN-','IN+','GND','OUT','VS','BYPASS','GAIN8'],{sim:'ref'}],
+  ['lm386','LM386 Audio Amp','Low-voltage audio power amplifier (20× gain; 200× when GAIN1–GAIN8 bridged!), DIP-8.',['GAIN1','IN-','IN+','GND','OUT','VS','BYPASS','GAIN8'],{sim:'level1',isLm386:true,props:{gain:{t:'sel',o:[20,200],d:20}}}],
   ['ne5532','NE5532 Dual Op-Amp','Dual low-noise audio op-amp, DIP-8.',['OUT1','IN1-','IN1+','V-','IN2+','IN2-','OUT2','V+'],{sim:'level1',opamp:{vcc:'V+',gnd:'V-',secs:[['IN1+','IN1-','OUT1'],['IN2+','IN2-','OUT2']]}}],
   ['op07','OP07 Precision Op-Amp','Ultra-low offset voltage op-amp, DIP-8.',['OS1','IN-','IN+','V-','NC','OUT','V+','OS2'],{sim:'level1',opamp:{vcc:'V+',gnd:'V-',secs:[['IN+','IN-','OUT']]}}],
   ['mcp6002','MCP6002 Dual Op-Amp','Rail-to-rail 1MHz dual op-amp (1.8–6V), DIP-8.',['OUTA','INA-','INA+','VSS','INB+','INB-','OUTB','VDD'],{sim:'level1',opamp:{vcc:'VDD',gnd:'VSS',secs:[['INA+','INA-','OUTA'],['INB+','INB-','OUTB']]}}],
@@ -922,9 +1135,9 @@ OP_DIP.forEach(([t,n,d,pins,ex])=>dip(t,n,'Op-Amps & Analog ICs',d,pins,{pre:'IC
    PART 3E — TIMER, LOGIC & DIGITAL ICs
    ========================================================================== */
 dip('ne555','NE555 Timer IC','Timer & Logic ICs','Classic single timer IC (astable/monostable), DIP-8. Output toggles when powered!',['GND','TRIG','OUT','RESET','CTRL','THR','DISCH','VCC'],{sim:'level1',is555:true,props:{freq:{t:'rng',d:2,min:1,max:10}},pre:'U'});
-dip('ne556','NE556 Dual 555 Timer','Timer & Logic ICs','Dual 555 timer IC, DIP-14.',['DISCH1','THR1','CTRL1','RESET1','OUT1','TRIG1','GND','TRIG2','OUT2','RESET2','CTRL2','THR2','DISCH2','VCC'],{sim:'ref',pre:'U'});
-dip('cd4017','CD4017 Decade Counter','Timer & Logic ICs','10-output Johnson decade counter, DIP-16.',['Q5','Q1','Q0','Q2','Q6','Q7','Q3','VSS','Q8','Q4','Q9','CO','CLKINH','CLK','RESET','VDD'],{sim:'ref',pre:'U'});
-dip('cd4047','CD4047 Multivibrator','Timer & Logic ICs','CMOS astable/monostable multivibrator, DIP-14.',['C','R','RC','ASTB_N','ASTB','TRIG-','VSS','TRIG+','EXT_RST','Q','Q_N','RETRIG','OSC','VDD'],{sim:'ref',pre:'U'});
+dip('ne556','NE556 Dual 555 Timer','Timer & Logic ICs','Dual independent 555 timer IC, DIP-14. OUT1 & OUT2 oscillate at independent frequencies!',['DISCH1','THR1','CTRL1','RESET1','OUT1','TRIG1','GND','TRIG2','OUT2','RESET2','CTRL2','THR2','DISCH2','VCC'],{sim:'level1',is556:true,props:{freq1:{t:'rng',d:1,min:1,max:10},freq2:{t:'rng',d:3,min:1,max:10}},pre:'U'});
+dip('cd4017','CD4017 Decade Counter','Timer & Logic ICs','10-output Johnson decade counter (Q0–Q9 + CO), DIP-16. Steps on CLK rising edge or auto-clock!',['Q5','Q1','Q0','Q2','Q6','Q7','Q3','VSS','Q8','Q4','Q9','CO','CLKINH','CLK','RESET','VDD'],{sim:'level1',is4017:true,props:{count:{t:'rng',d:0,min:0,max:9},autoClk:{t:'chk',d:false}},pre:'U'});
+dip('cd4047','CD4047 Multivibrator','Timer & Logic ICs','CMOS astable/monostable multivibrator with complementary Q & Q_N + 2× OSC outputs, DIP-14.',['C','R','RC','ASTB_N','ASTB','TRIG-','VSS','TRIG+','EXT_RST','Q','Q_N','RETRIG','OSC','VDD'],{sim:'level1',is4047:true,props:{freq:{t:'rng',d:2,min:1,max:10}},pre:'U'});
 dip('cd4093','CD4093 Quad Schmitt NAND','Timer & Logic ICs','4x 2-input Schmitt trigger NAND gates, DIP-14.',['1A','1B','1Y','2Y','2A','2B','VSS','3A','3B','3Y','4Y','4A','4B','VDD'],{sim:'level1',logic:{vcc:'VDD',gnd:'VSS',op:'NAND',g:[['1A','1B','1Y'],['2A','2B','2Y'],['3A','3B','3Y'],['4A','4B','4Y']]},pre:'U'});
 dip('cd4011','CD4011 Quad NAND','Timer & Logic ICs','CMOS quad 2-input NAND gate, DIP-14.',['1A','1B','1Y','2Y','2A','2B','VSS','3A','3B','3Y','4Y','4A','4B','VDD'],{sim:'level1',logic:{vcc:'VDD',gnd:'VSS',op:'NAND',g:[['1A','1B','1Y'],['2A','2B','2Y'],['3A','3B','3Y'],['4A','4B','4Y']]},pre:'U'});
 dip('74hc00','74HC00 Quad NAND','Timer & Logic ICs','High-speed CMOS quad 2-input NAND gate, DIP-14.',['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'],{sim:'level1',logic:{vcc:'VCC',gnd:'GND',op:'NAND',g:[['1A','1B','1Y'],['2A','2B','2Y'],['3A','3B','3Y'],['4A','4B','4Y']]},pre:'U'});
@@ -933,17 +1146,17 @@ dip('74hc04','74HC04 Hex Inverter (NOT)','Timer & Logic ICs','Six inverters, DIP
 dip('74hc08','74HC08 Quad AND','Timer & Logic ICs','Quad 2-input AND gate, DIP-14.',['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'],{sim:'level1',logic:{vcc:'VCC',gnd:'GND',op:'AND',g:[['1A','1B','1Y'],['2A','2B','2Y'],['3A','3B','3Y'],['4A','4B','4Y']]},pre:'U'});
 dip('74hc14','74HC14 Schmitt Inverter','Timer & Logic ICs','Six Schmitt-trigger inverters, DIP-14.',['1A','1Y','2A','2Y','3A','3Y','GND','4Y','4A','5Y','5A','6Y','6A','VCC'],{sim:'level1',logic:{vcc:'VCC',gnd:'GND',op:'NOT',g:[['1A',null,'1Y'],['2A',null,'2Y'],['3A',null,'3Y'],['4A',null,'4Y'],['5A',null,'5Y'],['6A',null,'6Y']]},pre:'U'});
 dip('74hc32','74HC32 Quad OR','Timer & Logic ICs','Quad 2-input OR gate, DIP-14.',['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'],{sim:'level1',logic:{vcc:'VCC',gnd:'GND',op:'OR',g:[['1A','1B','1Y'],['2A','2B','2Y'],['3A','3B','3Y'],['4A','4B','4Y']]},pre:'U'});
-dip('74hc74','74HC74 Dual D Flip-Flop','Timer & Logic ICs','Dual positive-edge D flip-flop, DIP-14.',['1CLR','1D','1CLK','1PRE','1Q','1QN','GND','2QN','2Q','2PRE','2CLK','2D','2CLR','VCC'],{sim:'ref',pre:'U'});
+dip('74hc74','74HC74 Dual D Flip-Flop','Timer & Logic ICs','Dual positive-edge D flip-flop with async PRE/CLR (active-LOW), DIP-14.',['1CLR','1D','1CLK','1PRE','1Q','1QN','GND','2QN','2Q','2PRE','2CLK','2D','2CLR','VCC'],{sim:'level1',is74hc74:true,pre:'U'});
 dip('74hc86','74HC86 Quad XOR','Timer & Logic ICs','Quad 2-input XOR gate, DIP-14.',['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'],{sim:'level1',logic:{vcc:'VCC',gnd:'GND',op:'XOR',g:[['1A','1B','1Y'],['2A','2B','2Y'],['3A','3B','3Y'],['4A','4B','4Y']]},pre:'U'});
-dip('74hc138','74HC138 3-to-8 Decoder','Timer & Logic ICs','3-line to 8-line decoder/demux, DIP-16.',['A0','A1','A2','E1','E2','E3','Y7','GND','Y6','Y5','Y4','Y3','Y2','Y1','Y0','VCC'],{sim:'ref',pre:'U'});
-dip('74hc151','74HC151 8-to-1 Mux','Timer & Logic ICs','8-input digital multiplexer, DIP-16.',['I3','I2','I1','I0','Y','W','E','GND','S2','S1','S0','I7','I6','I5','I4','VCC'],{sim:'ref',pre:'U'});
-dip('74hc157','74HC157 Quad 2-to-1 Mux','Timer & Logic ICs','Quad 2-input multiplexer, DIP-16.',['SEL','1A','1B','1Y','2A','2B','2Y','GND','3Y','3B','3A','4Y','4B','4A','E','VCC'],{sim:'ref',pre:'U'});
+dip('74hc138','74HC138 3-to-8 Decoder','Timer & Logic ICs','Active-LOW 3-line to 8-line binary decoder (E1=0, E2=0, E3=1), DIP-16.',['A0','A1','A2','E1','E2','E3','Y7','GND','Y6','Y5','Y4','Y3','Y2','Y1','Y0','VCC'],{sim:'level1',is74hc138:true,pre:'U'});
+dip('74hc151','74HC151 8-to-1 Mux','Timer & Logic ICs','8-input digital multiplexer (S2,S1,S0 selects I0–I7 → Y, !Y → W), DIP-16.',['I3','I2','I1','I0','Y','W','E','GND','S2','S1','S0','I7','I6','I5','I4','VCC'],{sim:'level1',is74hc151:true,pre:'U'});
+dip('74hc157','74HC157 Quad 2-to-1 Mux','Timer & Logic ICs','Quad 2-input multiplexer (SEL=0→A, SEL=1→B; E=0 enables), DIP-16.',['SEL','1A','1B','1Y','2A','2B','2Y','GND','3Y','3B','3A','4Y','4B','4A','E','VCC'],{sim:'level1',is74hc157:true,pre:'U'});
 dip('74hc165','74HC165 PISO Shift Reg','Timer & Logic ICs','8-bit parallel-in serial-out shift register, DIP-16.',['PL','CP','D4','D5','D6','D7','Q7_N','GND','Q7','DS','D0','D1','D2','D3','CE','VCC'],{sim:'ref',pre:'U'});
 dip('74hc595','74HC595 Shift Register','Timer & Logic ICs','8-bit SIPO shift register, DIP-16. Interactive output byte in Inspector.',['QB','QC','QD','QE','QF','QG','QH','GND','QHS','SRCLR','SRCLK','RCLK','OE','SER','QA','VCC'],{sim:'level1',is595:true,props:{byte:{t:'rng',d:170,min:0,max:255}},pre:'U'});
 dip('74hc166','74HC166 8-Bit Shift Reg','Timer & Logic ICs','8-bit parallel/serial-in shift register, DIP-16.',['SER','D0','D1','D2','D3','CE','CP','GND','MR','D4','D5','D6','Q7','D7','PE','VCC'],{sim:'ref',pre:'U'});
-dip('74hc4067','74HC4067 16-Ch Analog Mux','Timer & Logic ICs','16-channel analog multiplexer/demux module.',['SIG','VCC','GND','EN','S0','S1','S2','S3','C0','C1','C2','C3','C4','C5','C6','C7','C8','C9','C10','C11','C12','C13','C14','C15'].slice(0,16),{sim:'ref',pre:'MUX'});
-dip('cd4511','CD4511 BCD to 7-Seg Latch','Timer & Logic ICs','BCD-to-7-segment decoder/driver, DIP-16.',['B','C','LT','BL','LE','D','A','GND','E','D_OUT','C_OUT','B_OUT','A_OUT','G_OUT','F_OUT','VCC'],{sim:'ref',pre:'U'});
-dip('cd4026','CD4026 Decade Counter 7-Seg','Timer & Logic ICs','Decade counter + 7-segment decoder, DIP-16.',['CLK','INH','DEI','DEO','CO','F','G','VSS','D','A','E','B','C','UNG','RST','VDD'],{sim:'ref',pre:'U'});
+dip('74hc4067','74HC4067 16-Ch Analog Mux','Timer & Logic ICs','Analog multiplexer (S2,S1,S0 bridges SIG ↔ C0..C7 when EN=0).',['SIG','VCC','GND','EN','S0','S1','S2','S3','C0','C1','C2','C3','C4','C5','C6','C7','C8','C9','C10','C11','C12','C13','C14','C15'].slice(0,16),{sim:'level1',is4067:true,pre:'MUX'});
+dip('cd4511','CD4511 BCD to 7-Seg Latch','Timer & Logic ICs','BCD-to-7-segment decoder/driver (LT=0 all ON, BL=0 blank!), DIP-16.',['B','C','LT','BL','LE','D','A','GND','E','D_OUT','C_OUT','B_OUT','A_OUT','G_OUT','F_OUT','VCC'],{sim:'level1',is4511:true,pre:'U'});
+dip('cd4026','CD4026 Decade Counter 7-Seg','Timer & Logic ICs','Decade counter + 7-segment driver (0–9 on CLK rising edge!), DIP-16.',['CLK','INH','DEI','DEO','CO','F','G','VSS','D','A','E','B','C','UNG','RST','VDD'],{sim:'level1',is4026:true,props:{count:{t:'rng',d:0,min:0,max:9}},pre:'U'});
 
 /* ==========================================================================
    PART 3F — VOLTAGE REGULATORS & POWER MANAGEMENT ICs
@@ -964,21 +1177,27 @@ function makeReg(id,name,pins,vout,look,desc){
 makeReg('7805','7805 (+5V Regulator)',['IN','GND','OUT'],5,'to220','+5 V linear voltage regulator, TO-220 (IN-GND-OUT).');
 makeReg('7809','7809 (+9V Regulator)',['IN','GND','OUT'],9,'to220','+9 V linear voltage regulator, TO-220.');
 makeReg('7812','7812 (+12V Regulator)',['IN','GND','OUT'],12,'to220','+12 V linear voltage regulator, TO-220.');
-makeReg('7905','7905 (−5V Regulator)',['GND','IN','OUT'],null,'to220','−5 V negative linear regulator (GND-IN-OUT). Reference only.');
-makeReg('7912','7912 (−12V Regulator)',['GND','IN','OUT'],null,'to220','−12 V negative linear regulator. Reference only.');
-makeReg('lm317','LM317 Adjustable Reg',['ADJ','OUT','IN'],null,'to220','Adjustable positive regulator (1.25–37V). Reference only.');
-makeReg('lm337','LM337 Adjustable Neg Reg',['ADJ','IN','OUT'],null,'to220','Adjustable negative regulator. Reference only.');
+makeReg('7905','7905 (−5V Regulator)',['GND','IN','OUT'],-5,'to220','−5 V negative linear regulator (GND-IN-OUT).');
+makeReg('7912','7912 (−12V Regulator)',['GND','IN','OUT'],-12,'to220','−12 V negative linear regulator (GND-IN-OUT).');
+makeReg('lm317','LM317 Adjustable Reg',['ADJ','OUT','IN'],null,'to220','Adjustable positive regulator (1.25–30V slider in Inspector, clamps to Vin−1.5V!).');
+REG.lm317.sim='level1';REG.lm317.isAdjReg='pos';REG.lm317.props={vout:{t:'num',d:3.3}};
+makeReg('lm337','LM337 Adjustable Neg Reg',['ADJ','IN','OUT'],null,'to220','Adjustable negative regulator (−1.25 to −30V slider in Inspector).');
+REG.lm337.sim='level1';REG.lm337.isAdjReg='neg';REG.lm337.props={vout:{t:'num',d:-5}};
 makeReg('ams1117_33','AMS1117-3.3 LDO',['GND','OUT','IN'],3.3,'sot223','3.3 V 1A low-dropout regulator, SOT-223.');
 makeReg('ams1117_50','AMS1117-5.0 LDO',['GND','OUT','IN'],5.0,'sot223','5.0 V 1A low-dropout regulator, SOT-223.');
 makeReg('mcp1700','MCP1700 (3.3V LDO)',['GND','VIN','VOUT'],3.3,'to92','Low quiescent current 3.3V LDO, TO-92.');
 makeReg('lm2596','LM2596 Buck Converter',['IN+','IN-','OUT+','OUT-'],5,'mod','DC-DC step-down buck converter module (adjustable; default 5V).');
 makeReg('xl4015','XL4015 Buck Converter',['IN+','IN-','OUT+','OUT-'],12,'mod','5A high-power DC-DC step-down converter module.');
-makeReg('tp4056','TP4056 Li-Ion Charger',['IN+','IN-','B+','B-'],null,'mod','1S 3.7V Li-Ion/LiPo USB charger module (reference only).');
+makeReg('tp4056','TP4056 Li-Ion Charger',['IN+','IN-','B+','B-'],null,'mod','1S 3.7V Li-Ion/LiPo USB charger module (outputs 4.2V CC/CV with CHG/FULL status LED!).');
+REG.tp4056.sim='level1';REG.tp4056.isCharger=true;REG.tp4056.props={full:{t:'chk',d:false}};
+BODY.tp4056=(c,s)=>`<rect width="108" height="60" rx="4" fill="#1e40af" stroke="#1e3a8a" stroke-width="1.5"/><rect x="34" y="14" width="24" height="22" rx="2" fill="#334155"/><circle cx="76" cy="20" r="5" fill="${s&&!c.props.full?'#ef4444':'#450a0a'}"/><circle cx="76" cy="34" r="5" fill="${s&&c.props.full?'#22c55e':'#052e16'}"/><text x="88" y="22" font-size="5" fill="#fff">CHG</text><text x="88" y="36" font-size="5" fill="#fff">OK</text><text x="54" y="53" font-size="6.5" fill="#fff" text-anchor="middle" font-weight="600">TP4056</text>`;
 makeReg('ldo_mod','LDO Regulator Module',['VIN','GND','VOUT','GND2'],3.3,'mod','Breadboard LDO 3.3V power supply module.');
 makeReg('dcdc_buck','DC-DC Buck Module',['IN+','IN-','OUT+','OUT-'],5,'mod','Generic adjustable step-down buck converter module.');
 makeReg('dcdc_boost','DC-DC Boost Module (MT3608)',['IN+','IN-','OUT+','OUT-'],12,'mod','Step-up boost converter module (simulated ~12V out).');
 makeReg('batt_chg','Battery Charger Module',['VIN','GND','BAT+','BAT-'],null,'mod','Single-cell battery charge controller (reference only).');
-makeReg('bms_3s','BMS 3S Protection Board',['P+','P-','B+','B-'],null,'mod','3S 12.6V Li-Ion Battery Management System (reference only).');
+makeReg('bms_3s','BMS 3S Protection Board',['P+','P-','B+','B-'],null,'mod','3S 12.6V Li-Ion BMS — auto-disconnects P+/P− on overvoltage (>12.6V) or undervoltage (<9.0V)!');
+REG.bms_3s.sim='level1';REG.bms_3s.isBms=true;
+BODY.bms_3s=(c,s)=>`<rect width="108" height="60" rx="4" fill="#166534" stroke="${s&&s.tripped?'#ef4444':'#14532d'}" stroke-width="${s&&s.tripped?2:1.5}"/><rect x="34" y="14" width="40" height="20" rx="2" fill="#1e293b"/><text x="54" y="27" font-size="6" fill="${s&&s.tripped?'#f87171':'#4ade80'}" text-anchor="middle" font-weight="700">${s&&s.tripped?'CUTOFF!':'BMS OK'}</text><text x="54" y="52" font-size="6.5" fill="#fff" text-anchor="middle" font-weight="600">BMS 3S</text>`;
 
 /* ==========================================================================
    PART 3G — MOTOR DRIVER & INTERFACE ICs
@@ -987,20 +1206,20 @@ dip('l293d','L293D Motor Driver','Motor Drivers & Interface ICs','Dual H-bridge 
 box('l298n','L298N Motor Driver Board','Motor Drivers & Interface ICs','Dual H-bridge motor driver module with 5V regulator & heatsink. Simulates both channels!',['12V','GND','5V','ENA','IN1','IN2','IN3','IN4','ENB'],['OUT1','OUT2','OUT3','OUT4'],[],[],{sim:'level1',isHBridge:'l298n',w:146,h:154,color:'#b91c1c',pre:'DRV'});
 BODY.l298n=()=>`<rect width="146" height="154" rx="5" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.6"/><rect x="42" y="14" width="62" height="44" rx="2" fill="#1e293b" stroke="#475569"/>${[0,1,2,3,4].map(i=>`<rect x="${48+i*11}" y="14" width="4" height="44" fill="#334155"/>`).join('')}<circle cx="52" cy="82" r="10" fill="#cbd5e1" stroke="#475569"/><circle cx="94" cy="82" r="10" fill="#cbd5e1" stroke="#475569"/><rect x="114" y="16" width="8" height="48" rx="1" fill="#2563eb"/><rect x="114" y="88" width="8" height="48" rx="1" fill="#2563eb"/><text x="73" y="138" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">L298N</text>`;
 
-box('tb6612','TB6612FNG Driver','Motor Drivers & Interface ICs','Dual MOSFET H-bridge driver breakout (1.2A/ch).',['VM','VCC','GND','PWMA','AIN2','AIN1','STBY','BIN1','BIN2','PWMB'],['AO1','AO2','BO1','BO2'],[],[],{sim:'ref',w:118,h:164,color:'#b91c1c',pre:'DRV'});
+box('tb6612','TB6612FNG Driver','Motor Drivers & Interface ICs','Dual MOSFET H-bridge driver with STBY enable pin (1.2A/ch).',['VM','VCC','GND','PWMA','AIN2','AIN1','STBY','BIN1','BIN2','PWMB'],['AO1','AO2','BO1','BO2'],[],[],{sim:'level1',isHBridge:'tb6612',w:118,h:164,color:'#b91c1c',pre:'DRV'});
 BODY.tb6612=()=>`<rect width="118" height="164" rx="4" fill="#b91c1c" stroke="#7f1d1d"/><rect x="38" y="54" width="42" height="42" rx="3" fill="#1e293b"/><text x="59" y="142" font-size="7" fill="#fff" text-anchor="middle" font-weight="700">TB6612FNG</text>`;
 
-box('drv8833','DRV8833 Dual Driver','Motor Drivers & Interface ICs','Low-voltage dual H-bridge motor driver module.',['VCC','GND','AIN1','AIN2','BIN1','BIN2','SLP'],['AO1','AO2','BO1','BO2'],[],[],{sim:'ref',w:112,h:122,color:'#0f172a',pre:'DRV'});
+box('drv8833','DRV8833 Dual Driver','Motor Drivers & Interface ICs','Low-voltage dual H-bridge motor driver module with SLP enable pin.',['VCC','GND','AIN1','AIN2','BIN1','BIN2','SLP'],['AO1','AO2','BO1','BO2'],[],[],{sim:'level1',isHBridge:'drv8833',w:112,h:122,color:'#0f172a',pre:'DRV'});
 BODY.drv8833=()=>`<rect width="112" height="122" rx="4" fill="#0f172a" stroke="#334155"/><rect x="40" y="42" width="32" height="32" rx="2" fill="#1f2937"/><text x="56" y="106" font-size="7" fill="#e2e8f0" text-anchor="middle">DRV8833</text>`;
 
-box('a4988','A4988 Stepper Driver','Motor Drivers & Interface ICs','Microstepping bipolar stepper driver (StepStick).',['EN','MS1','MS2','MS3','RST','SLP','STEP','DIR'],['VMOT','GND2','2B','2A','1A','1B','VDD','GND1'],[],[],{sim:'ref',w:112,h:136,color:'#b91c1c',pre:'STP'});
+box('a4988','A4988 Stepper Driver','Motor Drivers & Interface ICs','Bipolar stepper driver! Steps 4-phase coils (1A/1B/2A/2B) on STEP rising edge per DIR pin.',['EN','MS1','MS2','MS3','RST','SLP','STEP','DIR'],['VMOT','GND2','2B','2A','1A','1B','VDD','GND1'],[],[],{sim:'level1',isStepperDrv:true,w:112,h:136,color:'#b91c1c',pre:'STP'});
 BODY.a4988=()=>`<rect width="112" height="136" rx="4" fill="#b91c1c" stroke="#7f1d1d"/><rect x="38" y="48" width="36" height="36" rx="2" fill="#111827"/><circle cx="56" cy="24" r="7" fill="#cbd5e1" stroke="#64748b"/><text x="56" y="114" font-size="7" fill="#fff" font-weight="700" text-anchor="middle">A4988</text>`;
 
-box('drv8825','DRV8825 Stepper Driver','Motor Drivers & Interface ICs','High-current microstepping stepper driver (1/32 step).',['EN','M0','M1','M2','RST','SLP','STEP','DIR'],['VMOT','GND2','B2','B1','A1','A2','FLT','GND1'],[],[],{sim:'ref',w:112,h:136,color:'#6b21a8',pre:'STP'});
+box('drv8825','DRV8825 Stepper Driver','Motor Drivers & Interface ICs','High-current microstepping bipolar stepper driver (steps A1/A2/B1/B2 on STEP pulse!).',['EN','M0','M1','M2','RST','SLP','STEP','DIR'],['VMOT','GND2','B2','B1','A1','A2','FLT','GND1'],[],[],{sim:'level1',isStepperDrv:true,w:112,h:136,color:'#6b21a8',pre:'STP'});
 BODY.drv8825=()=>`<rect width="112" height="136" rx="4" fill="#6b21a8" stroke="#4c1d95"/><rect x="38" y="48" width="36" height="36" rx="2" fill="#111827"/><circle cx="56" cy="24" r="7" fill="#cbd5e1" stroke="#64748b"/><text x="56" y="114" font-size="7" fill="#fff" font-weight="700" text-anchor="middle">DRV8825</text>`;
 
-dip('uln2003','ULN2003 Darlington Array','Motor Drivers & Interface ICs','7-channel high-voltage Darlington driver, DIP-16.',['1B','2B','3B','4B','5B','6B','7B','GND','COM','7C','6C','5C','4C','3C','2C','1C'],{sim:'ref',pre:'U'});
-dip('uln2803','ULN2803 Darlington Array','Motor Drivers & Interface ICs','8-channel Darlington transistor array, DIP-18.',['1B','2B','3B','4B','5B','6B','7B','8B','GND','COM','8C','7C','6C','5C','4C','3C','2C','1C'],{sim:'ref',pre:'U'});
+dip('uln2003','ULN2003 Darlington Array','Motor Drivers & Interface ICs','7-channel inverting open-collector Darlington sink driver (nB HIGH → nC sinks to GND!), DIP-16.',['1B','2B','3B','4B','5B','6B','7B','GND','COM','7C','6C','5C','4C','3C','2C','1C'],{sim:'level1',isDarlington:7,pre:'U'});
+dip('uln2803','ULN2803 Darlington Array','Motor Drivers & Interface ICs','8-channel inverting open-collector Darlington sink driver (nB HIGH → nC sinks to GND!), DIP-18.',['1B','2B','3B','4B','5B','6B','7B','8B','GND','COM','8C','7C','6C','5C','4C','3C','2C','1C'],{sim:'level1',isDarlington:8,pre:'U'});
 dip('max7219','MAX7219 LED Matrix Driver','Motor Drivers & Interface ICs','Serial 8-digit LED display driver, DIP-24.',['DIN','DIG0','DIG4','GND1','DIG6','DIG2','DIG3','DIG7','GND2','DIG5','DIG1','LOAD','CLK','SEGA','SEGF','SEGB','SEGG','ISET','V+','SEGC','SEGE','SEGDP','SEGD','DOUT'],{sim:'ref',w:146,pre:'U'});
 dip('max232','MAX232 RS-232 Transceiver','Motor Drivers & Interface ICs','Dual RS-232 driver/receiver, DIP-16.',['C1+','VS+','C1-','C2+','C2-','VS-','T2OUT','R2IN','R2OUT','T2IN','T1IN','R1OUT','R1IN','T1OUT','GND','VCC'],{sim:'ref',pre:'U'});
 box('ch340','CH340G USB-Serial','Motor Drivers & Interface ICs','USB-to-UART serial bridge module.',['GND','TXD','RXD','3V3','5V','DTR'],[],['USB'],[],{sim:'ref',w:104,h:108,pre:'USB'});
@@ -1095,13 +1314,13 @@ BODY.pir=(c,s,pr,ev)=>{const mot=!!c.props.motion||!!(ev&&ev.detected);return`<r
 makeSensor('mpu6050','MPU6050 6-Axis IMU','#2563eb',['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],'I2C 3-axis accelerometer + 3-axis gyroscope.');
 makeSensor('mpu9250','MPU9250 9-Axis IMU','#1d4ed8',['VCC','GND','SCL','SDA','EDA','ECL','AD0','INT'],'9-DOF IMU with magnetometer.');
 makeSensor('adxl345','ADXL345 Accelerometer','#1e3a8a',['GND','VCC','CS','INT1','INT2','SDO','SDA','SCL'],'3-axis digital accelerometer module.');
-makeSensor('sw420','SW-420 Vibration','#0369a1',['VCC','GND','DO'],'Digital vibration alarm sensor module.');
-makeSensor('tilt','Tilt Sensor Module','#1e40af',['VCC','GND','DO'],'Ball-switch tilt angle module.');
+makeSensor('sw420','SW-420 Vibration','#0369a1',['VCC','GND','DO'],'Digital vibration alarm sensor module. Toggle shake or drag block near it!',{sim:'level2',sensorType:'sw420',props:{vib:{t:'chk',d:false}}});
+makeSensor('tilt','Tilt Sensor Module','#1e40af',['VCC','GND','DO'],'Ball-switch tilt angle module. Click or toggle Tilted in Inspector!',{sim:'level2',sensorType:'tilt',props:{tilted:{t:'chk',d:false}}});
 makeSensor('vibration','Piezo Vibration Sensor','#0f766e',['VCC','GND','SIG'],'Analog piezo vibration/knock detector.');
 // Light
 makeSensor('bh1750','BH1750 Lux Sensor','#0284c7',['VCC','GND','SCL','SDA','ADDR'],'I2C ambient light intensity sensor.');
 makeSensor('tsl2561','TSL2561 Luminosity','#0369a1',['VCC','GND','SCL','SDA','ADDR','INT'],'I2C visible + IR luminosity sensor.');
-makeSensor('ir_rx','IR Receiver (VS1838B)','#1e293b',['OUT','GND','VCC'],'38 kHz infrared remote receiver.');
+makeSensor('ir_rx','IR Receiver (VS1838B)','#1e293b',['OUT','GND','VCC'],'38 kHz infrared remote receiver. Pulls OUT LOW when IR Remote stimulus is near!',{sim:'level2',sensorType:'ir_rx',props:{irHit:{t:'chk',d:false}}});
 makeSensor('ir_obst','IR Obstacle Sensor','#1d4ed8',['VCC','GND','OUT'],'IR proximity sensor. Toggle obstacle in Inspector!',{sim:'level2',sensorType:'irobst',props:{obstacle:{t:'chk',d:false}}});
 // Gas & Environment
 ['mq2','mq3','mq4','mq5','mq7','mq135'].forEach((m,i)=>{
@@ -1122,12 +1341,12 @@ makeSensor('gps_neo6m','GPS NEO-6M Module','#1e40af',['VCC','RX','TX','GND'],'u-
 makeSensor('hx711','HX711 Load Cell Amp','#15803d',['VCC','DT','SCK','GND','E+','E-','A-','A+'],'24-bit ADC load cell amplifier.');
 makeSensor('loadcell','Load Cell (5 kg)','#cbd5e1',['E+','E-','A+','A-'],'Strain-gauge aluminum bar load cell.');
 BODY.loadcell=()=>`<rect width="112" height="72" rx="4" fill="#cbd5e1" stroke="#64748b"/><circle cx="58" cy="36" r="10" fill="var(--ws)" stroke="#64748b"/><circle cx="88" cy="36" r="10" fill="var(--ws)" stroke="#64748b"/><text x="73" y="65" font-size="6.5" fill="#1e293b" font-weight="700" text-anchor="middle">LOAD CELL</text>`;
-makeSensor('rot_enc','Rotary Encoder (KY-040)','#1e293b',['CLK','DT','SW','VCC','GND'],'Incremental rotary encoder with push button.');
-makeSensor('joystick','Joystick Module (KY-023)','#1e293b',['GND','5V','VRX','VRY','SW'],'2-axis analog thumbstick + switch module.');
+makeSensor('rot_enc','Rotary Encoder (KY-040)','#1e293b',['CLK','DT','SW','VCC','GND'],'Incremental quadrature rotary encoder with push button. Adjust Step or Press in Inspector!',{sim:'level2',sensorType:'rot_enc',props:{step:{t:'rng',d:0,min:0,max:15},press:{t:'chk',d:false}}});
+makeSensor('joystick','Joystick Module (KY-023)','#1e293b',['GND','5V','VRX','VRY','SW'],'2-axis analog thumbstick + switch module. Outputs 0–5V on VRX/VRY & pulls SW LOW when pressed!',{sim:'level2',sensorType:'joystick',props:{jx:{t:'rng',d:50,min:0,max:100},jy:{t:'rng',d:50,min:0,max:100},press:{t:'chk',d:false}}});
 makeSensor('hall','Hall Effect Sensor','#1f2937',['VCC','GND','DO'],'Magnetic field Hall sensor module. Drag a Horseshoe Magnet near it!',{sim:'level2',sensorType:'hall'});
 makeSensor('reed_mod','Reed Switch Module','#1e40af',['VCC','GND','DO'],'Magnetic reed contact sensor module. Drag a Horseshoe Magnet near it!',{sim:'level2',sensorType:'hall'});
-makeSensor('flex','Flex Sensor (2.2")','#0f172a',['1','2'],'Resistive bend/flex sensor.');
-makeSensor('fsr','Force Sensitive Resistor','#334155',['1','2'],'Pressure/force sensitive resistor pad.');
+makeSensor('flex','Flex Sensor (2.2")','#0f172a',['1','2'],'Resistive bend/flex sensor (10 kΩ flat → 40 kΩ bent 90°). Adjust Bend % in Inspector!',{sim:'level2',sensorType:'flex',props:{bend:{t:'rng',d:0,min:0,max:100}}});
+makeSensor('fsr','Force Sensitive Resistor','#334155',['1','2'],'Pressure/force sensitive resistor pad (1 MΩ light → 200 Ω firm press!). Adjust Force % in Inspector!',{sim:'level2',sensorType:'fsr',props:{force:{t:'rng',d:0,min:0,max:100}}});
 makeSensor('ttp223','Touch Sensor (TTP223)','#dc2626',['VCC','IO','GND'],'Capacitive single-touch button module. Drag Human Hand onto it!',{sim:'level2',sensorType:'touch'});
 makeSensor('fingerprint','Fingerprint Sensor (R307)','#0f172a',['VCC','GND','TX','RX'],'Optical fingerprint scanner module.');
 makeSensor('max30102','Heart Rate (MAX30102)','#1e293b',['VIN','GND','SCL','SDA','INT'],'Pulse oximetry & heart-rate sensor.');
@@ -1208,8 +1427,8 @@ box('oled_1306','OLED SSD1306 (128×64)','Displays & Outputs','0.96" I2C OLED di
 BODY.oled_1306=()=>`<rect width="116" height="92" rx="4" fill="#1d4ed8" stroke="#1e3a8a"/><rect x="10" y="16" width="96" height="62" rx="2" fill="#090d16"/><text x="58" y="44" font-size="7" font-family="JetBrains Mono" fill="#38bdf8" text-anchor="middle">SSD1306</text><text x="58" y="58" font-size="6.5" font-family="JetBrains Mono" fill="#facc15" text-anchor="middle">128x64 OLED</text>`;
 box('oled_1106','OLED SH1106 (1.3")','Displays & Outputs','1.3" I2C OLED display module.',[], [],['VDD','GND','SCK','SDA'],[],{w:124,h:96,pre:'OLED'});
 BODY.oled_1106=()=>`<rect width="124" height="96" rx="4" fill="#1e3a8a"/><rect x="10" y="16" width="104" height="66" rx="2" fill="#05080f"/><text x="62" y="52" font-size="7" font-family="JetBrains Mono" fill="#f8fafc" text-anchor="middle">SH1106 1.3"</text>`;
-box('seg7','7-Segment Display (1-Digit)','Displays & Outputs','Single-digit common cathode 7-segment LED display.',['G','F','CC','A','B'],['E','D','CC2','C','DP'],[],[],{w:74,h:96,pre:'DSP'});
-BODY.seg7=()=>`<rect x="10" y="6" width="54" height="84" rx="4" fill="#1e293b" stroke="#0f172a"/><path d="M26 20H48M48 22V46M48 50V74M26 76H48M24 50V74M24 22V46M26 48H48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="76" r="3" fill="#7f1d1d"/>`;
+box('seg7','7-Segment Display (1-Digit)','Displays & Outputs','Single-digit common cathode 7-segment LED display. Live individual A–G & DP segments glow!',['G','F','CC','A','B'],['E','D','CC2','C','DP'],[],[],{sim:'level1',isSeg7:true,w:74,h:96,pre:'DSP'});
+BODY.seg7=(c,s)=>{const g=s&&s.segs?s.segs:{};const seg=(k,d)=>`<path d="${d}" stroke="${g[k]?'#ff3b4f':'#3b1219'}" stroke-width="4.2" stroke-linecap="round"${g[k]?' filter="url(#glow)" opacity=".95"':''}/>`+(g[k]?`<path d="${d}" stroke="#ff6b7a" stroke-width="2.2" stroke-linecap="round"/>`:'');return`<rect x="10" y="6" width="54" height="84" rx="4" fill="#1e293b" stroke="#0f172a"/>${seg('A','M26 20H48')}${seg('B','M48 22V46')}${seg('C','M48 50V74')}${seg('D','M26 76H48')}${seg('E','M24 50V74')}${seg('F','M24 22V46')}${seg('G','M26 48H48')}<circle cx="56" cy="76" r="3.2" fill="${g.DP?'#ff3b4f':'#4c1d24'}"/>`};
 box('seg7_4','4-Digit 7-Segment','Displays & Outputs','4-digit multiplexed 7-segment display.',['A','F','D1','D2','D3','B'],['E','D','DP','C','G','D4'],[],[],{w:136,h:108,pre:'DSP'});
 BODY.seg7_4=()=>`<rect x="10" y="14" width="116" height="80" rx="4" fill="#1e293b"/><text x="68" y="64" font-size="28" font-family="JetBrains Mono" fill="#ef4444" text-anchor="middle" font-weight="700">1234</text>`;
 box('matrix8x8','8x8 LED Matrix','Displays & Outputs','8×8 red dot-matrix LED display.',['R1','R2','R3','R4','R5','R6','R7','R8'],['C1','C2','C3','C4','C5','C6','C7','C8'],[],[],{w:126,h:132,pre:'MTX'});
@@ -1264,8 +1483,8 @@ makeServo('mg90s','Servo MG90S (Metal Gear)','#1d4ed8','Metal-gear micro servo.'
 makeServo('mg996r','Servo MG996R (High Torque)','#1e293b','High-torque standard robot servo.');
 
 function makeStepper(id,name,pins,col,desc){
-  hdr(id,name,'Motors & Actuators',desc,pins,{w:92,h:Math.max(66,pins.length*13+16),pre:'STP'});
-  BODY[id]=()=>`<rect x="18" y="6" width="68" height="${REG[id].h-12}" rx="6" fill="${col}" stroke="#334155" stroke-width="1.5"/><circle cx="52" cy="${REG[id].h/2}" r="22" fill="#cbd5e1" stroke="#64748b"/><circle cx="52" cy="${REG[id].h/2}" r="6" fill="#334155"/><text x="52" y="${REG[id].h-10}" font-size="6" fill="#fff" font-weight="700" text-anchor="middle">${esc(name.split(' ')[0])}</text>`;
+  hdr(id,name,'Motors & Actuators',desc,pins,{sim:'level1',isStepper:true,w:92,h:Math.max(66,pins.length*13+16),pre:'STP'});
+  BODY[id]=(c,s)=>{const ang=s&&s.angle!==undefined?s.angle:0;const cy=REG[id].h/2;return`<rect x="18" y="6" width="68" height="${REG[id].h-12}" rx="6" fill="${col}" stroke="#334155" stroke-width="1.5"/><circle cx="52" cy="${cy}" r="22" fill="#cbd5e1" stroke="#64748b"/><g transform="rotate(${ang} 52 ${cy})"><line x1="52" y1="${cy}" x2="52" y2="${cy-18}" stroke="${s?'#0ea5e9':'#334155'}" stroke-width="3.2" stroke-linecap="round"/><circle cx="52" cy="${cy}" r="6" fill="#334155"/></g><text x="52" y="${REG[id].h-10}" font-size="6" fill="#fff" font-weight="700" text-anchor="middle">${esc(name.split(' ')[0])}</text>`};
 }
 makeStepper('stepper','Stepper Motor (Generic)',['A+','A-','B+','B-'],'#475569','4-wire bipolar stepper motor (reference only).');
 makeStepper('28byj48','Stepper 28BYJ-48 (5V)',['IN1','IN2','IN3','IN4','5V'],'#94a3b8','5V unipolar geared stepper motor.');
@@ -1346,7 +1565,8 @@ def('dip_sw',{name:'DIP Switch (4-Pos)',cat:'Switches & Connectors',sim:'level1'
 BODY.dip_sw=c=>`<rect x="6" y="4" width="36" height="52" rx="4" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.2"/>`+[1,2,3,4].map(i=>{const on=!!c.props['s'+i];return`<rect x="12" y="${8+(i-1)*12}" width="24" height="7" rx="1.5" fill="#0f172a"/><rect x="${on?24:13}" y="${9+(i-1)*12}" width="11" height="5" rx="1" fill="${on?'#22c55e':'#f8fafc'}"/>`}).join('');
 def('limit_sw',{name:'Limit Switch (Micro)',cat:'Switches & Connectors',sim:'level1',bbFit:true,w:48,h:36,pins:[{n:'COM',x:0,y:12,s:'L'},{n:'NO',x:48,y:12,s:'R'},{n:'NC',x:48,y:24,s:'R'}],props:{hit:{t:'chk',d:false}},desc:'Snap-action micro limit switch (quick tap to trigger, or drag to move!).',pkg:'SPDT',pre:'LIM'});
 BODY.limit_sw=c=>{const hit=!!c.props.hit;return`<rect x="6" y="6" width="36" height="24" rx="4" fill="#1e293b" stroke="${hit?'#22c55e':'#475569'}" stroke-width="1.2"/><line x1="10" y1="6" x2="44" y2="${hit?5:-2}" stroke="${hit?'#22c55e':'#cbd5e1'}" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="18" r="3" fill="${hit?'#22c55e':'#64748b'}"/>`};
-box('rot_sw','Rotary Switch (4-Pos)','Switches & Connectors','Multi-position selector rotary switch.',['COM'],['P1','P2','P3','P4'],[],[],{w:72,h:72,pre:'RSW'});
+box('rot_sw','Rotary Switch (4-Pos)','Switches & Connectors','Multi-position selector rotary switch! Click on canvas to rotate COM → P1 / P2 / P3 / P4.',['COM'],['P1','P2','P3','P4'],[],[],{sim:'level1',isRotSw:true,w:72,h:72,props:{pos:{t:'sel',o:[1,2,3,4],d:1}},pre:'RSW'});
+BODY.rot_sw=c=>{const p=clamp(+c.props.pos||1,1,4),ang=-60+(p-1)*40;return`<rect x="8" y="8" width="56" height="56" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/><circle cx="36" cy="36" r="20" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/><g transform="rotate(${ang} 36 36)"><line x1="36" y1="36" x2="36" y2="18" stroke="#facc15" stroke-width="3.6" stroke-linecap="round"/></g><circle cx="36" cy="36" r="4" fill="#cbd5e1"/><text x="36" y="64" font-size="5.8" fill="#e2e8f0" font-weight="700" text-anchor="middle">P${p}</text>`};
 def('reed_sw',{name:'Reed Switch (Glass)',cat:'Switches & Connectors',sim:'level1',bbFit:true,w:48,h:20,pins:[{n:'1',x:0,y:10,s:'L'},{n:'2',x:48,y:10,s:'R'}],props:{magnet:{t:'chk',d:false}},desc:'Magnetic reed switch (48 px = 4 breadboard holes). Toggle magnet or drag Horseshoe Magnet near it!',pkg:'Glass',pre:'REED'});
 BODY.reed_sw=c=>`<path d="M0 10H10M38 10H48" stroke="#cbd5e1" stroke-width="2"/><rect x="10" y="3" width="28" height="14" rx="7" fill="rgba(186,230,253,.6)" stroke="#0284c7"/><line x1="14" y1="10" x2="${c.props.magnet?34:26}" y2="${c.props.magnet?10:8}" stroke="#475569" stroke-width="1.6"/>`;
 box('relay','Relay SPDT (5V)','Switches & Connectors','5V electromagnetic SPDT relay module. Energize coil to switch COM from NC to NO!',['COIL+','COIL-'],['COM','NO','NC'],[],[],{sim:'level1',isRelay:true,w:92,h:64,pre:'RLY'});
@@ -1529,6 +1749,11 @@ let view={x:40,y:40,k:1},wiring=null,running=false,cm=null,pressed={},cnt={};
 let nailMode=false,wiresOnTop=false,showPhotos=true,simTime=0,simTickTimer=null,lastAnalysis=null;
 let activeColor='#e53935',activeWidth=4,activeRoute='free';
 let scopeHist={},freqState={},collapsedCats=new Set();
+let capState={},indState={},seqState={},capTickTimer=null;
+const SEG7_DIGITS=[
+  [1,1,1,1,1,1,0],[0,1,1,0,0,0,0],[1,1,0,1,1,0,1],[1,1,1,1,0,0,1],[0,1,1,0,0,1,1],
+  [1,0,1,1,0,1,1],[1,0,1,1,1,1,1],[1,1,1,0,0,0,0],[1,1,1,1,1,1,1],[1,1,1,1,0,1,1]
+];
 const cpu={pins:{},baud:0};
 
 const store=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}};
@@ -1790,6 +2015,7 @@ function analyze(){
 
   // 4) Build resistive edges, voltage sources & LIVE ENVIRONMENT STIMULI PROXIMITY
   const baseE=[],baseS=[],issues=[],stimLinks=[],env={},envMeta={};
+  const capTargets={},indTargets={},compState={};
   const activeStims=ST.comps.filter(c=>REG[c.type]&&REG[c.type].kind==='stim'&&c.props.enabled!==false);
   const centerOf=c=>{const r=REG[c.type];return[c.x+r.w/2,c.y+r.h/2]};
   const STIM_MAP={
@@ -1844,8 +2070,38 @@ function analyze(){
     if(t==='ntc'||t==='ptc'){
       const h=probeEnv(c,'heat',STIM_MAP.heat),cl=probeEnv(c,'cold',STIM_MAP.cold);
       const effTemp=clamp((+c.props.temp||25)+h.strength*65-cl.strength*30,-20,120);
-      env[c.id]={temp:effTemp,detected:h.strength>0.08||cl.strength>0.08};
-      addR(c,'1','2',t==='ntc'?Math.max(500,10000*Math.exp(-0.04*(effTemp-25))):Math.max(10,100*Math.exp(0.045*(effTemp-25))));
+      const tripped=t==='ptc'&&(effTemp>=75||(seqState[c.id]&&seqState[c.id].tripped));
+      env[c.id]={temp:effTemp,detected:h.strength>0.08||cl.strength>0.08,tripped};
+      if(t==='ptc')compState[c.id]={tripped};
+      let rVal=t==='ntc'?Math.max(500,10000*Math.exp(-0.04*(effTemp-25))):Math.max(10,100*Math.exp(0.045*(effTemp-25)));
+      if(tripped)rVal=Math.max(rVal,2500);
+      addR(c,'1','2',rVal);
+    }
+    if(t==='flex'){
+      const b=clamp(+c.props.bend||0,0,100);
+      addR(c,'1','2',10000+b*300);
+    }
+    if(t==='fsr'){
+      const f=clamp(+c.props.force||0,0,100);
+      addR(c,'1','2',f<2?1e6:Math.max(200,50000*Math.pow(1-f/100,2.2)+200));
+    }
+    if(t==='rot_sw'){
+      const pos=clamp(+c.props.pos||1,1,4);
+      addR(c,'COM','P'+pos,0.2);
+    }
+    if(r.isCrystal){
+      const hi=squareHi(+c.props.simHz||4);
+      const gOk=t==='crystal'||true;
+      if(gOk){
+        compState[c.id]=hi?1:0;
+        baseS.push({n:net(c.id,'1'),V:hi?5:0,R:50,c,p:'1'});
+      }
+    }
+    if(r.isPhotodiode){
+      const pr=probeEnv(c,'light',STIM_MAP.light);
+      const effLight=Math.max(+c.props.light||20,Math.round(pr.strength*100));
+      env[c.id]={light:effLight,detected:pr.strength>0.08};
+      if(effLight>15)addR(c,'A','K',Math.max(300,20000*(1-effLight/105)));
     }
     if(t==='reed_sw'){
       const mg=probeEnv(c,'magnet',STIM_MAP.magnet);
@@ -1947,29 +2203,206 @@ function analyze(){
     return{dist,nr,pv};
   }
 
-  // Multi-pass active devices (regulators, BJTs, MOSFETs, diodes, op-amps, logic, 555, 595, H-bridge, Level-2 sensors)
+  // Multi-pass active devices (regulators, caps, inductors, diodes, zener, TVS, bridge, BJTs, MOSFETs, op-amps, logic, 555/556, 4017, 4026, 4511, 74HC74/138/151/157/4067, 595, H-bridge, stepper drivers, Level-2 sensors)
   let E=[...baseE],S=[...baseS],solver=buildSolver(E,S);
   const activeState={};
+  const baseSolver=solver; // Snapshot BEFORE cap/active injection for accurate capacitor Thevenin source estimation!
+  // Pre-compute capacitor Thevenin targets (charging vs discharging through resistors & LEDs!)
+  ST.comps.filter(c=>REG[c.type]&&REG[c.type].isCap).forEach(c=>{
+    const r=REG[c.type];
+    const pPos=r.capPolar?'+':'1',pNeg=r.capPolar?'−':'2';
+    const nP=net(c.id,pPos),nN=net(c.id,pNeg);
+    const {s:sP,g:gP}=baseSolver.nr(nP),{s:sN,g:gN}=baseSolver.nr(nN);
+    const dPN=baseSolver.dist(nP);
+    const cs=capState[c.id]||(capState[c.id]={V:0,I:0,mode:'idle',refV:5});
+    const capF=parseCapF(c.props.uF);
+    const maxV=+(c.props.maxV||r.capMaxV)||16;
+    const revBias=sN&&gP!==null&&(!sP||sN.V>sP.V+1.2);
+    const hasExt=!!(sP&&sP.V>0.05&&(gN!==null||revBias===false&&baseSolver.nr(nN).g!==null));
+    // Also detect external supply where both sides are wired across battery (+ to +, - to -)
+    let vth=0,rth=500000,mode='idle';
+    if(sP&&sP.V>0.05&&gN!==null){
+      // Check if negative leg is actually grounded (or lower potential)
+      const vgN=baseSolver.pv(nN)??0;
+      const effVin=Math.max(0,sP.V-vgN);
+      vth=gP!==null&&gP<1e9?effVin*gP/(gP+sP.R):effVin;
+      rth=gP!==null&&gP<1e9?(sP.R*gP)/(sP.R+gP):sP.R;
+      mode=vth-cs.V>0.08?'charge':cs.V-vth>0.08?'discharge':'hold';
+      cs.refV=Math.max(1,vth);
+    }else if(revBias&&r.capPolar){
+      vth=-(sN.V-(baseSolver.pv(nP)??0));
+      rth=Math.max(1,sN.R);
+      mode='reverse';
+    }else{
+      // Discharging! Look for parallel resistor paths AND LED discharge paths from cap(+) → LED(A..K) → cap(−)/GND!
+      let gCond=0;
+      if(dPN[nN]!==undefined&&dPN[nN]<1e9)gCond+=1/Math.max(1,dPN[nN]);
+      else if(gP!==null&&gP<1e9&&gN!==null)gCond+=1/Math.max(1,gP+gN);
+      if(cs.V>0.8){
+        ST.comps.forEach(lc=>{
+          if(!(lc.type==='led'||(lc.type.startsWith('led_')&&lc.type!=='led_strip')))return;
+          const vf=LEDVF[lc.props.color]||2.0;
+          if(cs.V<=vf+0.05)return;
+          const dA=dPN[net(lc.id,'A')];
+          if(dA===undefined)return;
+          const gK=baseSolver.nr(net(lc.id,'K')).g;
+          const dKn=baseSolver.dist(net(lc.id,'K'))[nN];
+          const rk=dKn!==undefined?dKn:gK;
+          if(rk===null||rk===undefined)return;
+          const rLed=Math.max(10,dA+rk+25);
+          // Scale effective LED load resistance by (V - Vf)/V so LED smoothly stops draining below Vf!
+          const effR=rLed*cs.V/Math.max(0.05,cs.V-vf);
+          gCond+=1/effR;
+        });
+      }
+      rth=gCond>0?Math.max(1,1/gCond):500000;
+      vth=0;
+      mode=cs.V>0.05?'discharge':'idle';
+    }
+    const polarRev=!!(r.capPolar&&(revBias||(cs.V<-1.0)));
+    const overV=Math.abs(cs.V)>maxV*1.1;
+    if(polarRev)issues.push({l:'err',c:c.name,m:'Polarized capacitor reverse-biased! Swap + and − legs.'});
+    if(overV)issues.push({l:'warn',c:c.name,m:`Voltage (${Math.abs(cs.V).toFixed(1)}V) exceeds rating (${maxV}V)!`});
+    const tau=Math.max(0.01,rth*capF);
+    capTargets[c.id]={vth,rth,capF,tau,hasExt:!!(sP&&sP.V>0.05&&gN!==null),mode,polarRev,overV,refV:cs.refV||5,esr:2.0};
+    compState[c.id]={capV:cs.V,capRefV:cs.refV||5,capMode:mode,capRev:polarRev,tau};
+  });
+
+  // Note: 4 passes lets capacitors, switches, logic & cascaded gates settle cleanly
   for(let pass=0;pass<3;pass++){
     E=[...baseE];S=[...baseS];
     const pvPin=(c,pn)=>solver.pv(net(c.id,pn));
     const isHi=(c,pn)=>{const v=pvPin(c,pn);return v!==null&&v>=2.0};
     ST.comps.forEach(c=>{
       const t=c.type,r=REG[t];if(!r||r.kind==='mech')return;
-      // Linear/Switching Voltage Regulators
+      // Capacitors (RC hold-up for slow LED fade-OFF & gradual ramp for slow LED fade-ON!)
+      if(r.isCap){
+        const pPos=r.capPolar?'+':'1',pNeg=r.capPolar?'−':'2';
+        const ct=capTargets[c.id],cs=capState[c.id];
+        if(ct&&cs){
+          const gNeg=baseSolver.nr(net(c.id,pNeg)).g;
+          const vCap=Math.max(0,cs.V);
+          if(vCap>0.05&&gNeg!==null){
+            S.push({n:net(c.id,pPos),V:vCap,R:ct.esr,c,p:pPos,isCapSrc:true});
+          }else if(ct.hasExt&&ct.rth>=1.5&&vCap<=0.05){
+            // Discharged capacitor momentarily clamps node near 0V so RC charging ramps LED smoothly ON!
+            S.push({n:net(c.id,pPos),V:vCap,R:ct.esr,c,p:pPos,isCapSrc:true});
+          }
+        }
+      }
+      // Inductors (RL current ramp-up & flyback voltage spike alert when disconnected without flyback diode!)
+      if(r.isInductor){
+        const va=baseSolver.pv(net(c.id,'1')),vb=baseSolver.pv(net(c.id,'2'));
+        const is_=indState[c.id]||(indState[c.id]={I:0,flyback:0});
+        const vdiff=(va!==null&&vb!==null)?Math.abs(va-vb):0;
+        const rPath=baseSolver.nr(net(c.id,'1')).s?Math.max(1,baseSolver.nr(net(c.id,'1')).s.R+(baseSolver.nr(net(c.id,'2')).g??0)):100;
+        const iTarget=vdiff>0.1?vdiff/Math.max(5,rPath):0;
+        // Detect anti-parallel flyback diode across inductor pins
+        const n1=net(c.id,'1'),n2=net(c.id,'2');
+        const hasFb=ST.comps.some(dc=>{
+          if(!REG[dc.type]||REG[dc.type].vf===undefined)return false;
+          const da=net(dc.id,'A'),dk=net(dc.id,'K');
+          return (da===n1&&dk===n2)||(da===n2&&dk===n1);
+        });
+        indTargets[c.id]={iTarget,vdiff,hasFb};
+        if(vdiff>0.1)E.push([n1,n2,Math.max(1,8*(1-clamp(is_.I/Math.max(0.01,iTarget),0,0.92)))]);
+        else E.push([n1,n2,0.5]);
+        if(is_.flyback>1.0&&!hasFb)issues.push({l:'warn',c:c.name,m:`Inductive flyback spike ≈ ${is_.flyback.toFixed(0)}V! Add a 1N4007 flyback diode across the coil.`});
+        compState[c.id]={indI:is_.I,flyback:is_.flyback,hasFb};
+      }
+      // Step-Down / Isolation Transformer (blocks pure DC; transfers AC/pulsed signal × ratio!)
+      if(r.isTransformer){
+        const sa=baseSolver.nr(net(c.id,'P1')).s,sb=baseSolver.nr(net(c.id,'P2')).s;
+        const scA=sa&&sa.src?sa.src.c:null,scB=sb&&sb.src?sb.src.c:null;
+        const vp1=baseSolver.pv(net(c.id,'P1')),vp2=baseSolver.pv(net(c.id,'P2'));
+        const isAcSrc=!!((scA&&/^(func_gen|sig_gen|ne555|ne556|crystal|resonator|cd4047)$/.test(scA.type))||(scB&&/^(func_gen|sig_gen|ne555|ne556|crystal|resonator|cd4047)$/.test(scB.type)));
+        const isDcGen=scA&&scA.type==='func_gen'&&scA.props.wave==='DC';
+        const acActive=isAcSrc&&!isDcGen&&vp1!==null&&vp2!==null;
+        const ratio=Math.max(0.05,+c.props.ratio||0.5);
+        if(acActive){
+          const vSec=Math.abs(vp1-vp2)*ratio;
+          S.push({n:net(c.id,'S1'),V:vSec,R:5,c,p:'S1'});
+          S.push({n:net(c.id,'S2'),V:0,R:0});
+        }else if(vp1!==null&&vp2!==null&&Math.abs(vp1-vp2)>0.5){
+          issues.push({l:'info',c:c.name,m:'Transformers block steady DC! Connect a Function Gen (SQUARE) or Signal Gen to primary.'});
+        }
+        compState[c.id]={acOn:acActive,ratio};
+      }
+      // Linear/Switching Voltage Regulators (fixed + negative + adjustable LM317/LM337!)
       if(r.vreg!=null){
         const inP=pinOf(c,'IN')?'IN':pinOf(c,'IN+')?'IN+':'VIN';
         const gP=pinOf(c,'GND')?'GND':pinOf(c,'IN-')?'IN-':'GND';
         const oP=pinOf(c,'OUT')?'OUT':pinOf(c,'OUT+')?'OUT+':'VOUT';
         const vin=pvPin(c,inP),vg=pvPin(c,gP);
-        if(vin!==null&&vg!==null&&vin-vg>=Math.min(2,r.vreg*0.6)){
+        if(r.vreg>0&&vin!==null&&vg!==null&&vin-vg>=Math.min(2,r.vreg*0.6)){
+          S.push({n:net(c.id,oP),V:r.vreg,R:0.5,c,p:oP});
+        }else if(r.vreg<0&&vin!==null&&vg!==null&&(vin-vg<=Math.max(-2,r.vreg*0.6)||Math.abs(vin-vg)>=Math.abs(r.vreg)*0.6)){
           S.push({n:net(c.id,oP),V:r.vreg,R:0.5,c,p:oP});
         }
       }
-      // Diodes (forward biased only)
+      if(r.isAdjReg){
+        const vin=pvPin(c,'IN'),vg=pvPin(c,'ADJ')??0;
+        const target=+c.props.vout||(r.isAdjReg==='pos'?3.3:-5);
+        if(r.isAdjReg==='pos'&&vin!==null&&vin>=2.5){
+          const vo=clamp(target,1.25,Math.max(1.25,vin-1.5));
+          S.push({n:net(c.id,'OUT'),V:vo,R:0.5,c,p:'OUT'});
+        }else if(r.isAdjReg==='neg'&&vin!==null){
+          const vo=clamp(target,-30,-1.25);
+          S.push({n:net(c.id,'OUT'),V:vo,R:0.5,c,p:'OUT'});
+        }
+      }
+      // TP4056 Li-Ion Charger Module
+      if(r.isCharger){
+        const vin=pvPin(c,'IN+'),vg=pvPin(c,'IN-');
+        const on=vin!==null&&vg!==null&&vin-vg>=4.2;
+        compState[c.id]=on?1:0;
+        if(on){
+          S.push({n:net(c.id,'B+'),V:4.2,R:1,c,p:'B+'});
+          S.push({n:net(c.id,'B-'),V:0,R:0});
+        }
+      }
+      // BMS 3S Protection Board (cuts off P+/P- outside 9.0–12.6V!)
+      if(r.isBms){
+        const vb=pvPin(c,'B+'),vg=pvPin(c,'B-');
+        const packV=(vb!==null&&vg!==null)?vb-vg:0;
+        const tripped=vb!==null&&vg!==null&&(packV<9.0||packV>12.65);
+        compState[c.id]={tripped,packV};
+        if(vb!==null&&vg!==null&&!tripped){
+          E.push([net(c.id,'B+'),net(c.id,'P+'),0.2]);
+          E.push([net(c.id,'B-'),net(c.id,'P-'),0.2]);
+        }else if(tripped){
+          issues.push({l:'warn',c:c.name,m:`BMS cutoff triggered (${packV.toFixed(1)}V outside 9.0–12.6V 3S safe window)!`});
+        }
+      }
+      // Bridge Rectifier (full-wave: polarity-independent DC output!)
+      if(r.isBridge){
+        const v1=pvPin(c,'AC1'),v2=pvPin(c,'AC2');
+        if(v1!==null&&v2!==null&&Math.abs(v1-v2)>=1.4){
+          const hi=Math.max(v1,v2),lo=Math.min(v1,v2);
+          S.push({n:net(c.id,'+'),V:hi-1.4,R:1,c,p:'+'});
+          S.push({n:net(c.id,'−'),V:lo,R:0});
+          compState[c.id]=1;
+        }
+      }
+      // Diodes (forward biased + Zener/TVS reverse clamping + Varactor C(V)!)
       if(r.vf!==undefined){
         const va=pvPin(c,'A'),vk=pvPin(c,'K');
         if(va!==null&&vk!==null&&va-vk>=r.vf)E.push([net(c.id,'A'),net(c.id,'K'),2]);
+        if(r.isZener||r.isTvs){
+          const clampV=Math.max(1.2,+(r.isZener?c.props.vz:c.props.vclamp)||(r.isZener?5.1:12));
+          const rev=vk!==null&&va!==null?vk-va:0;
+          const clamping=rev>clampV;
+          compState[c.id]={clamping,clampV};
+          if(clamping){
+            S.push({n:net(c.id,'K'),V:(va??0)+clampV,R:2,c,p:'K'});
+            if(r.isTvs)issues.push({l:'warn',c:c.name,m:`TVS clamping overvoltage spike (${rev.toFixed(1)}V → ${clampV.toFixed(1)}V)!`});
+          }
+        }
+        if(r.isVaractor){
+          const vr=Math.max(0,(vk??0)-(va??0));
+          const capPF=100/Math.sqrt(1+vr/0.7);
+          compState[c.id]={capPF,vr};
+        }
       }
       // Transistors (NPN / PNP)
       if(r.bjtKind==='npn'){
@@ -2035,6 +2468,16 @@ function analyze(){
           });
         }
       }
+      // LM386 Audio Power Amplifier (gain 20× or 200×)
+      if(r.isLm386){
+        const vs=pvPin(c,'VS'),vg=pvPin(c,'GND');
+        if(vs!==null&&vg!==null&&vs-vg>=4){
+          const vp=pvPin(c,'IN+')??(vs/2),vn=pvPin(c,'IN-')??(vs/2);
+          const g=+c.props.gain||20;
+          const vo=clamp(vs/2+(vp-vn)*g,vg,vs-0.3);
+          S.push({n:net(c.id,'OUT'),V:vo,R:15,c,p:'OUT'});
+        }
+      }
       // NE555 Timer IC (oscillates when powered & RESET high/unconnected)
       if(r.is555){
         const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND'),rst=pvPin(c,'RESET');
@@ -2042,6 +2485,128 @@ function analyze(){
           const hi=squareHi(+c.props.freq||2);
           activeState[c.id]=hi;
           S.push({n:net(c.id,'OUT'),V:hi?vcc:0,R:30,c,p:'OUT'});
+        }
+      }
+      // NE556 Dual 555 Timer IC
+      if(r.is556){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=3){
+          const r1=pvPin(c,'RESET1'),r2=pvPin(c,'RESET2');
+          if(r1===null||r1>1.0)S.push({n:net(c.id,'OUT1'),V:squareHi(+c.props.freq1||1)?vcc:0,R:30,c,p:'OUT1'});
+          if(r2===null||r2>1.0)S.push({n:net(c.id,'OUT2'),V:squareHi(+c.props.freq2||3)?vcc:0,R:30,c,p:'OUT2'});
+        }
+      }
+      // CD4047 Multivibrator (complementary Q, Q_N & 2× OSC)
+      if(r.is4047){
+        const vcc=pvPin(c,'VDD'),vg=pvPin(c,'VSS');
+        if(vcc!==null&&vg!==null&&vcc-vg>=3){
+          const f=+c.props.freq||2;
+          const q=squareHi(f),osc=squareHi(f*2);
+          S.push({n:net(c.id,'Q'),V:q?vcc:0,R:30,c,p:'Q'});
+          S.push({n:net(c.id,'Q_N'),V:q?0:vcc,R:30,c,p:'Q_N'});
+          S.push({n:net(c.id,'OSC'),V:osc?vcc:0,R:30,c,p:'OSC'});
+        }
+      }
+      // CD4017 Decade Counter (Q0–Q9 + CO!)
+      if(r.is4017){
+        const vcc=pvPin(c,'VDD'),vg=pvPin(c,'VSS');
+        if(vcc!==null&&vg!==null&&vcc-vg>=3){
+          const sq=seqState[c.id]||(seqState[c.id]={count:clamp(+c.props.count||0,0,9),lastClk:0});
+          const rst=isHi(c,'RESET');
+          const cnt=rst?0:clamp(c.props.autoClk&&running?Math.floor(simTime*2)%10:sq.count,0,9);
+          for(let i=0;i<10;i++)S.push({n:net(c.id,'Q'+i),V:i===cnt?vcc:0,R:30,c,p:'Q'+i});
+          S.push({n:net(c.id,'CO'),V:cnt<5?vcc:0,R:30,c,p:'CO'});
+        }
+      }
+      // CD4026 Decade Counter + 7-Segment Driver
+      if(r.is4026){
+        const vcc=pvPin(c,'VDD'),vg=pvPin(c,'VSS');
+        if(vcc!==null&&vg!==null&&vcc-vg>=3){
+          const sq=seqState[c.id]||(seqState[c.id]={count:clamp(+c.props.count||0,0,9),lastClk:0});
+          const rst=isHi(c,'RST');
+          const cnt=rst?0:clamp(sq.count,0,9);
+          const segs=SEG7_DIGITS[cnt];
+          ['A','B','C','D','E','F','G'].forEach((sn,i)=>S.push({n:net(c.id,sn),V:segs[i]?vcc:0,R:30,c,p:sn}));
+          S.push({n:net(c.id,'CO'),V:cnt<5?vcc:0,R:30,c,p:'CO'});
+        }
+      }
+      // CD4511 BCD-to-7-Segment Latch/Driver (LT=0 all ON, BL=0 all OFF!)
+      if(r.is4511){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=3){
+          const lt=pvPin(c,'LT'),bl=pvPin(c,'BL');
+          let segs;
+          if(lt!==null&&lt<1.0)segs=[1,1,1,1,1,1,1];
+          else if(bl!==null&&bl<1.0)segs=[0,0,0,0,0,0,0];
+          else{
+            const bcd=(isHi(c,'D')?8:0)+(isHi(c,'C')?4:0)+(isHi(c,'B')?2:0)+(isHi(c,'A')?1:0);
+            segs=bcd<=9?SEG7_DIGITS[bcd]:[0,0,0,0,0,0,0];
+          }
+          ['A_OUT','B_OUT','C_OUT','D_OUT','E','F_OUT','G_OUT'].forEach((sn,i)=>S.push({n:net(c.id,sn),V:segs[i]?vcc:0,R:30,c,p:sn}));
+        }
+      }
+      // 74HC74 Dual Positive-Edge D Flip-Flop
+      if(r.is74hc74){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=2){
+          const sq=seqState[c.id]||(seqState[c.id]={q1:0,q2:0,lc1:0,lc2:0});
+          [1,2].forEach(ch=>{
+            const pre=pvPin(c,ch+'PRE'),clr=pvPin(c,ch+'CLR');
+            let q=sq['q'+ch];
+            if(pre!==null&&pre<1.0)q=1;
+            else if(clr!==null&&clr<1.0)q=0;
+            S.push({n:net(c.id,ch+'Q'),V:q?vcc:0,R:30,c,p:ch+'Q'});
+            S.push({n:net(c.id,ch+'QN'),V:q?0:vcc,R:30,c,p:ch+'QN'});
+          });
+        }
+      }
+      // 74HC138 Active-LOW 3-to-8 Binary Decoder
+      if(r.is74hc138){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=2){
+          const en=(pvPin(c,'E1')===null||!isHi(c,'E1'))&&(pvPin(c,'E2')===null||!isHi(c,'E2'))&&(pvPin(c,'E3')===null||isHi(c,'E3'));
+          const idx=(isHi(c,'A2')?4:0)+(isHi(c,'A1')?2:0)+(isHi(c,'A0')?1:0);
+          for(let i=0;i<8;i++)S.push({n:net(c.id,'Y'+i),V:(en&&i===idx)?0:vcc,R:30,c,p:'Y'+i});
+        }
+      }
+      // 74HC151 8-to-1 Multiplexer
+      if(r.is74hc151){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=2){
+          const en=pvPin(c,'E')===null||!isHi(c,'E');
+          const idx=(isHi(c,'S2')?4:0)+(isHi(c,'S1')?2:0)+(isHi(c,'S0')?1:0);
+          const y=en&&isHi(c,'I'+idx)?1:0;
+          S.push({n:net(c.id,'Y'),V:y?vcc:0,R:30,c,p:'Y'});
+          S.push({n:net(c.id,'W'),V:y?0:vcc,R:30,c,p:'W'});
+        }
+      }
+      // 74HC157 Quad 2-to-1 Multiplexer
+      if(r.is74hc157){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=2){
+          const en=pvPin(c,'E')===null||!isHi(c,'E');
+          const selB=isHi(c,'SEL');
+          [1,2,3,4].forEach(ch=>{
+            const y=en&&isHi(c,ch+(selB?'B':'A'))?1:0;
+            S.push({n:net(c.id,ch+'Y'),V:y?vcc:0,R:30,c,p:ch+'Y'});
+          });
+        }
+      }
+      // 74HC4067 Analog Multiplexer (connects SIG ↔ C0..C7)
+      if(r.is4067){
+        const vcc=pvPin(c,'VCC'),vg=pvPin(c,'GND');
+        if(vcc!==null&&vg!==null&&vcc-vg>=2&&(pvPin(c,'EN')===null||!isHi(c,'EN'))){
+          const idx=(isHi(c,'S2')?4:0)+(isHi(c,'S1')?2:0)+(isHi(c,'S0')?1:0);
+          if(pinOf(c,'C'+idx))E.push([net(c.id,'SIG'),net(c.id,'C'+idx),80]);
+        }
+      }
+      // ULN2003 / ULN2803 Darlington Sink Array (nB HIGH → pulls nC to GND!)
+      if(r.isDarlington){
+        const vg=pvPin(c,'GND');
+        if(vg!==null){
+          for(let i=1;i<=r.isDarlington;i++){
+            if(isHi(c,i+'B'))E.push([net(c.id,i+'C'),net(c.id,'GND'),3]);
+          }
         }
       }
       // 74HC595 Shift Register (byte prop drives QA..QH!)
@@ -2081,6 +2646,40 @@ function analyze(){
             S.push({n:net(c.id,'OUT3'),V:isHi(c,'IN3')?vm:0,R:5,c,p:'OUT3'});
             S.push({n:net(c.id,'OUT4'),V:isHi(c,'IN4')?vm:0,R:5,c,p:'OUT4'});
           }
+        }
+      }
+      if(r.isHBridge==='tb6612'){
+        const vm=pvPin(c,'VM'),vc=pvPin(c,'VCC'),stby=pvPin(c,'STBY');
+        if(vm!==null&&vm>=2.5&&vc!==null&&vc>=2.5&&(stby===null||isHi(c,'STBY'))){
+          if(pvPin(c,'PWMA')===null||isHi(c,'PWMA')){
+            S.push({n:net(c.id,'AO1'),V:isHi(c,'AIN1')?vm:0,R:3,c,p:'AO1'});
+            S.push({n:net(c.id,'AO2'),V:isHi(c,'AIN2')?vm:0,R:3,c,p:'AO2'});
+          }
+          if(pvPin(c,'PWMB')===null||isHi(c,'PWMB')){
+            S.push({n:net(c.id,'BO1'),V:isHi(c,'BIN1')?vm:0,R:3,c,p:'BO1'});
+            S.push({n:net(c.id,'BO2'),V:isHi(c,'BIN2')?vm:0,R:3,c,p:'BO2'});
+          }
+        }
+      }
+      if(r.isHBridge==='drv8833'){
+        const vm=pvPin(c,'VCC'),slp=pvPin(c,'SLP');
+        if(vm!==null&&vm>=2.7&&(slp===null||isHi(c,'SLP'))){
+          S.push({n:net(c.id,'AO1'),V:isHi(c,'AIN1')?vm:0,R:3,c,p:'AO1'});
+          S.push({n:net(c.id,'AO2'),V:isHi(c,'AIN2')?vm:0,R:3,c,p:'AO2'});
+          S.push({n:net(c.id,'BO1'),V:isHi(c,'BIN1')?vm:0,R:3,c,p:'BO1'});
+          S.push({n:net(c.id,'BO2'),V:isHi(c,'BIN2')?vm:0,R:3,c,p:'BO2'});
+        }
+      }
+      // A4988 & DRV8825 Bipolar Stepper Drivers (full-step 4-phase sequencer!)
+      if(r.isStepperDrv){
+        const vm=pvPin(c,'VMOT'),vdd=pvPin(c,'VDD');
+        const en=pvPin(c,'EN'),rst=pvPin(c,'RST'),slp=pvPin(c,'SLP');
+        const enabled=(en===null||!isHi(c,'EN'))&&(rst===null||isHi(c,'RST'))&&(slp===null||isHi(c,'SLP'));
+        if(vm!==null&&vm>=4&&(vdd===null||vdd>=2.5)&&enabled){
+          const sq=seqState[c.id]||(seqState[c.id]={step:0,lastStep:0});
+          const ph=[[1,0,1,0],[0,1,1,0],[0,1,0,1],[1,0,0,1]][((sq.step%4)+4)%4];
+          const pNames=t==='a4988'?['1A','1B','2A','2B']:['A1','A2','B1','B2'];
+          pNames.forEach((pn,i)=>S.push({n:net(c.id,pn),V:ph[i]?vm:0,R:4,c,p:pn}));
         }
       }
       // Level 2 Sensors (analog/digital behavioral outputs + LIVE REAL-PHOTO STIMULI!)
@@ -2169,6 +2768,54 @@ function analyze(){
           S.push({n:net(c.id,'ECHO'),V:echoV,R:50,c,p:'ECHO'});
         }
       }
+      if(r.sensorType==='sw420'){
+        const vb=probeEnv(c,'obs',STIM_MAP.obstacle);
+        const det=!!c.props.vib||vb.strength>0.12;
+        env[c.id]={detected:det};
+        const v=pvPin(c,'VCC');if(v!==null&&v>=3)S.push({n:net(c.id,'DO'),V:det?v:0,R:100,c,p:'DO'});
+      }
+      if(r.sensorType==='tilt'){
+        const det=!!c.props.tilted;
+        env[c.id]={detected:det};
+        const v=pvPin(c,'VCC');if(v!==null&&v>=3)S.push({n:net(c.id,'DO'),V:det?v:0,R:100,c,p:'DO'});
+      }
+      if(r.sensorType==='ir_rx'){
+        const ir=probeEnv(c,'ir',STIM_MAP.ir);
+        const det=!!c.props.irHit||ir.strength>0.08;
+        env[c.id]={detected:det};
+        const v=pvPin(c,'VCC');if(v!==null&&v>=2.7)S.push({n:net(c.id,'OUT'),V:det?0:v,R:100,c,p:'OUT'});
+      }
+      if(r.sensorType==='joystick'){
+        const v=pvPin(c,'5V');
+        if(v!==null&&v>=2.5){
+          S.push({n:net(c.id,'VRX'),V:v*clamp(+c.props.jx??50,0,100)/100,R:100,c,p:'VRX'});
+          S.push({n:net(c.id,'VRY'),V:v*clamp(+c.props.jy??50,0,100)/100,R:100,c,p:'VRY'});
+          S.push({n:net(c.id,'SW'),V:c.props.press?0:v,R:100,c,p:'SW'});
+        }
+      }
+      if(r.sensorType==='rot_enc'){
+        const v=pvPin(c,'VCC');
+        if(v!==null&&v>=2.5){
+          const st=((+c.props.step||0)%4+4)%4;
+          const clk=[0,1,1,0][st],dt=[0,0,1,1][st];
+          S.push({n:net(c.id,'CLK'),V:clk?v:0,R:100,c,p:'CLK'});
+          S.push({n:net(c.id,'DT'),V:dt?v:0,R:100,c,p:'DT'});
+          S.push({n:net(c.id,'SW'),V:c.props.press?0:v,R:100,c,p:'SW'});
+        }
+      }
+      // Live env tracking for DHT11/22, BH1750/TSL2561, JSN-SR04T/VL53L0X/IR Dist
+      if(t==='dht11'||t==='dht22'){
+        const h=probeEnv(c,'heat',STIM_MAP.heat),cl=probeEnv(c,'cold',STIM_MAP.cold),rn=probeEnv(c,'rain',STIM_MAP.rain);
+        env[c.id]={temp:clamp((+c.props.temp||24)+h.strength*35-cl.strength*20,-40,80),hum:clamp((+c.props.hum||50)+rn.strength*40,0,100),detected:h.strength>0.08||cl.strength>0.08||rn.strength>0.08};
+      }
+      if(t==='bh1750'||t==='tsl2561'){
+        const lt=probeEnv(c,'light',STIM_MAP.light);
+        env[c.id]={lux:Math.round(lt.strength*1000),detected:lt.strength>0.08};
+      }
+      if(t==='jsnsr04t'||t==='vl53l0x'||t==='ir_dist'){
+        const ob=probeEnv(c,'obs',STIM_MAP.obstacle);
+        env[c.id]={dist:ob.stim?clamp(Math.round(ob.dist*1.4),2,400):null,detected:!!ob.stim};
+      }
     });
     solver=buildSolver(E,S);
   }
@@ -2176,17 +2823,17 @@ function analyze(){
   // 5) Compute outputs, LEDs, RGB LEDs, motors, buzzers/audio, instruments & safety diagnostics
   const seenLink=new Set();
   const dedupLinks=stimLinks.filter(l=>{const k=l.from+'>'+l.to;if(seenLink.has(k))return false;seenLink.add(k);return true});
-  const out={leds:{},on:{},motors:{},rgb:{},inst:{},audio:{},issues,pv:solver.pv,net,nr:solver.nr,activeState,touch,env,stimLinks:dedupLinks};
+  const out={leds:{},on:{},motors:{},rgb:{},inst:{},audio:{},issues,pv:solver.pv,net,nr:solver.nr,activeState,touch,env,stimLinks:dedupLinks,capTargets,indTargets,compState};
 
   ST.comps.forEach(c=>{
     const t=c.type,r=REG[t];if(!r||r.kind==='mech')return;
     // Single LEDs
-    if(t==='led'||t.startsWith('led_')){
-      if(t==='led_strip')return;
+    if(t==='led'||(t.startsWith('led_')&&t!=='led_strip')){
       if(c.blown){issues.push({l:'err',c:c.name,m:'LED burnt out! Add a 220 Ω+ resistor, then Stop and Run.'});return}
       const sa=solver.nr(net(c.id,'A')).s,kg=solver.nr(net(c.id,'K')).g;
+      const vaNode=solver.pv(net(c.id,'A'));
       const vf=LEDVF[c.props.color]||2.0;
-      if(sa&&kg!==null){
+      if(sa&&kg!==null&&(vaNode===null||vaNode>vf+0.02)){
         const I=(sa.V-vf)/(sa.R+kg);
         if(I>0.0004){
           out.leds[c.id]={I};
@@ -2244,6 +2891,47 @@ function analyze(){
         out.on[c.id]=out.motors[c.id];
       }
     }
+    // 7-Segment Display (live individual segments A–G, DP!)
+    if(r.isSeg7){
+      const vcc=solver.pv(net(c.id,'CC')),vcc2=solver.pv(net(c.id,'CC2'));
+      const gndOk=(vcc!==null&&vcc<1.0)||(vcc2!==null&&vcc2<1.0);
+      if(gndOk){
+        const segs={};let any=false;
+        ['A','B','C','D','E','F','G','DP'].forEach(sn=>{
+          const v=solver.pv(net(c.id,sn));
+          if(v!==null&&v>=1.8){segs[sn]=1;any=true}
+        });
+        if(any)compState[c.id]={segs};
+      }
+    }
+    // Stepper Motors (live energized coil shaft angle!)
+    if(r.isStepper){
+      const sq=seqState[c.id]||(seqState[c.id]={angle:0,lastPh:-1});
+      let ph=-1;
+      if(t==='28byj48'){
+        const p=[1,2,3,4].map(i=>(solver.pv(net(c.id,'IN'+i))??0)>=2.0?1:0);
+        ph=p.indexOf(1);
+      }else{
+        const va1=solver.pv(net(c.id,'A+'))??0,va2=solver.pv(net(c.id,'A-'))??0;
+        const vb1=solver.pv(net(c.id,'B+'))??0,vb2=solver.pv(net(c.id,'B-'))??0;
+        const da=va1-va2,db=vb1-vb2;
+        if(Math.abs(da)>=1.5||Math.abs(db)>=1.5)ph=Math.round((Math.atan2(db,da)*180/Math.PI+360)%360);
+      }
+      if(ph>=0){
+        const ang=t==='28byj48'?ph*90:ph;
+        sq.angle=ang;
+        compState[c.id]={angle:ang};
+      }
+    }
+    // WS2812B NeoPixel & Addressable LED Strip
+    if(r.isNeo){
+      const vdd=solver.pv(net(c.id,'VDD')),vg=solver.pv(net(c.id,'GND'));
+      if(vdd!==null&&vg!==null&&vdd-vg>=3.5)compState[c.id]={on:1};
+    }
+    if(r.isLedStrip){
+      const v5=solver.pv(net(c.id,'5V')),vg=solver.pv(net(c.id,'GND'));
+      if(v5!==null&&vg!==null&&v5-vg>=3.5)compState[c.id]={on:1,t:simTime};
+    }
     // Virtual Instruments (HONEST readings computed from solver!)
     if(t==='voltmeter'){
       const vp=solver.pv(net(c.id,'+')),vn=solver.pv(net(c.id,'−'));
@@ -2295,8 +2983,8 @@ function analyze(){
     }
   });
 
-  // Short-circuit checks
-  S.filter(x=>x.V>0&&x.c).forEach(x=>{
+  // Short-circuit checks (skip dynamic capacitor sources which intentionally clamp RC nodes!)
+  S.filter(x=>x.V>0&&x.c&&!x.isCapSrc).forEach(x=>{
     const d=solver.dist(x.n);let minR=1e9;
     S.forEach(g=>{if(g.V===0&&d[g.n]!==undefined)minR=Math.min(minR,d[g.n]+g.R+x.R)});
     if(minR<1e9){
@@ -2316,12 +3004,102 @@ function analyze(){
 }
 
 /* ==========================================================================
+   DYNAMIC TIME-STEPPING ENGINE (Capacitor RC fade, Inductor RL/flyback, Sequential ICs)
+   ========================================================================== */
+function stepDynamic(dt=0.06){
+  const a=analyze();
+  let changed=false;
+  // 1) Step every Capacitor using exact exponential RC formula: V(t+dt) = Vth + (V - Vth)*exp(-dt/τ)
+  Object.entries(a.capTargets||{}).forEach(([id,ct])=>{
+    const cs=capState[id]||(capState[id]={V:0,I:0,mode:'idle',refV:5});
+    const prev=cs.V;
+    const target=ct.polarRev?0:ct.vth;
+    const tau=Math.max(0.015,ct.tau);
+    const alpha=1-Math.exp(-dt/tau);
+    cs.V=target+(cs.V-target)*Math.exp(-dt/tau);
+    if(Math.abs(cs.V)<0.02&&target===0)cs.V=0;
+    cs.I=(target-prev)/Math.max(1,ct.rth);
+    cs.mode=ct.mode;cs.refV=ct.refV;
+    if(Math.abs(cs.V-prev)>0.004)changed=true;
+    // Also detect active charging/discharging to keep smooth animation alive
+    if(Math.abs(target-cs.V)>0.03&&tau<30)changed=true;
+  });
+  // 2) Step every Inductor (RL ramp & flyback spike decay!)
+  Object.entries(a.indTargets||{}).forEach(([id,it])=>{
+    const is_=indState[id]||(indState[id]={I:0,flyback:0});
+    const prevI=is_.I;
+    is_.I=it.iTarget+(is_.I-it.iTarget)*Math.exp(-dt/0.18);
+    if(prevI>0.02&&it.iTarget<0.005&&!it.hasFb){
+      is_.flyback=Math.min(60,prevI*220);
+      changed=true;
+    }else{
+      is_.flyback=Math.max(0,is_.flyback*Math.exp(-dt/0.28));
+    }
+    if(Math.abs(is_.I-prevI)>0.002||is_.flyback>0.3)changed=true;
+  });
+  // 3) Step edge-triggered sequential ICs (CD4017, CD4026, 74HC74, A4988, DRV8825)
+  ST.comps.forEach(c=>{
+    const r=REG[c.type];if(!r)return;
+    const hi=pn=>{const v=a.pv(a.net(c.id,pn));return v!==null&&v>=2.0?1:0};
+    if(r.is4017){
+      const sq=seqState[c.id]||(seqState[c.id]={count:clamp(+c.props.count||0,0,9),lastClk:0});
+      const clk=hi('CLK'),inh=hi('CLKINH');
+      if(clk&&!sq.lastClk&&!inh&&!hi('RESET')){sq.count=(sq.count+1)%10;c.props.count=sq.count;changed=true}
+      if(hi('RESET')&&sq.count!==0){sq.count=0;c.props.count=0;changed=true}
+      sq.lastClk=clk;
+    }
+    if(r.is4026){
+      const sq=seqState[c.id]||(seqState[c.id]={count:clamp(+c.props.count||0,0,9),lastClk:0});
+      const clk=hi('CLK'),inh=hi('INH');
+      if(clk&&!sq.lastClk&&!inh&&!hi('RST')){sq.count=(sq.count+1)%10;c.props.count=sq.count;changed=true}
+      if(hi('RST')&&sq.count!==0){sq.count=0;c.props.count=0;changed=true}
+      sq.lastClk=clk;
+    }
+    if(r.is74hc74){
+      const sq=seqState[c.id]||(seqState[c.id]={q1:0,q2:0,lc1:0,lc2:0});
+      [1,2].forEach(ch=>{
+        const clk=hi(ch+'CLK'),lc=sq['lc'+ch];
+        if(clk&&!lc){sq['q'+ch]=hi(ch+'D');changed=true}
+        sq['lc'+ch]=clk;
+      });
+    }
+    if(r.isStepperDrv){
+      const sq=seqState[c.id]||(seqState[c.id]={step:0,lastStep:0});
+      const stp=hi('STEP');
+      if(stp&&!sq.lastStep){sq.step+=hi('DIR')?1:-1;changed=true}
+      sq.lastStep=stp;
+    }
+    if(c.type==='ptc'){
+      const sa=a.nr(a.net(c.id,'1')).s,gb=a.nr(a.net(c.id,'2')).g;
+      const cur=(sa&&gb!==null)?sa.V/Math.max(1,sa.R+gb):0;
+      const tripI=+(c.props.tripI||0.5);
+      const pq=seqState[c.id]||(seqState[c.id]={tripped:false});
+      if(cur>tripI&&!pq.tripped){pq.tripped=true;changed=true}
+      else if(cur<tripI*0.15&&pq.tripped){pq.tripped=false;changed=true}
+    }
+  });
+  return changed;
+}
+function ensureCapTick(){
+  if(capTickTimer||running)return;
+  const hasDyn=ST.comps.some(c=>REG[c.type]&&(REG[c.type].isCap||REG[c.type].isInductor));
+  if(!hasDyn)return;
+  capTickTimer=setInterval(()=>{
+    if(running){clearInterval(capTickTimer);capTickTimer=null;return}
+    if($('#ed').classList.contains('hide')){clearInterval(capTickTimer);capTickTimer=null;return}
+    const ch=stepDynamic(0.06);
+    if(ch){lastAnalysis=analyze();renderFast();debug(lastAnalysis)}
+    else{clearInterval(capTickTimer);capTickTimer=null}
+  },60);
+}
+
+/* ==========================================================================
    WORKSPACE RENDERING (Exact layer order + Nail handles + Live HUD)
    ========================================================================== */
 function compSvg(c,a){
   const r=REG[c.type];if(!r)return'';
   const cx=r.w/2,cy=r.h/2;
-  const s=a?(r.isInstrument?a.inst[c.id]:r.rgbCommon?a.rgb[c.id]:(c.type==='led'||(c.type.startsWith('led_')&&c.type!=='led_strip'))?a.leds[c.id]:a.on[c.id]):null;
+  const s=a?(r.isInstrument?a.inst[c.id]:r.rgbCommon?a.rgb[c.id]:(c.type==='led'||(c.type.startsWith('led_')&&c.type!=='led_strip'))?a.leds[c.id]:(a.compState&&a.compState[c.id]!==undefined?a.compState[c.id]:a.on[c.id])):null;
   const b=bodyOf(c,s,pressed[c.id],a&&a.env?a.env[c.id]:null);
   // Real product photo overlay on editor canvas when Photos: On (keeps pin labels, hotspots & LEDs sharp on top!)
   let photoLayer='';
@@ -2489,6 +3267,7 @@ function render(skipInsp){
   if(!skipInsp){inspect();drawWiresList()}
   debug(lastAnalysis);
   syncAudio(lastAnalysis);
+  ensureCapTick();
 }
 function renderFast(){
   drawComps(lastAnalysis);
@@ -2863,7 +3642,20 @@ function getComponentHint(type){
     '74hc595':{t:'74HC595 8-Bit Shift Register Guide',w:'Always connect VCC (pin 16) to 5 V and GND (pin 8) to 0 V. Tie OE (pin 13) LOW & SRCLR (pin 10) HIGH on real hardware.',steps:['Connect Pin 16 (VCC) → 5 V, Pin 8 (GND) → 0 V.','Outputs QA–QH (pins 15, 1–7) each feed a 220 Ω resistor → LED → GND.','In TRICARD, adjust the Byte (0–255) slider in Inspector to toggle QA–QH live!','Real Arduino wiring: SER→D11, SRCLK→D13, RCLK→D8.'],ex:'Template: "74HC595 Shift Register LEDs"'},
     l293d:{t:'L293D Dual H-Bridge Motor Driver Guide',w:'VCC1 (pin 16) = 5 V logic supply; VCC2 (pin 8) = motor supply (4.5 V–36 V). Always share GND!',steps:['Connect VCC1 (pin 16) & VCC2 (pin 8) to supply; GND pins (4,5,12,13) to GND.','Motor A connects to 1Y (pin 3) and 2Y (pin 6). Enable with EN12 (pin 1) HIGH.','Drive 1A HIGH & 2A LOW to spin CW; reverse them to spin CCW!','Motor B uses EN34 (9), 3A (10), 4A (15), 3Y (11), 4Y (14).'],ex:'Never drive DC motors directly from Arduino pins — always use L293D/L298N.'},
     l298n:{t:'L298N Dual H-Bridge Board Guide',w:'Use an external 6–12 V battery on 12V/GND (share GND with Arduino!).',steps:['Connect battery + → 12V and − → GND.','Connect Motor 1 → OUT1/OUT2, Motor 2 → OUT3/OUT4.','Keep ENA/ENB HIGH (or PWM) and drive IN1/IN2 (or IN3/IN4) opposite states to spin!','Flip IN1↔IN2 to reverse motor rotation direction.'],ex:'Template: "2WD Robot Assembly (L298N)"'},
-    '7805':{t:'7805 (+5 V Linear Regulator) Guide',w:'Front view pinout: Pin 1 = IN, Pin 2 = GND, Pin 3 = OUT. Input needs ≥ 7 V DC.',steps:['Connect 9 V or 12 V battery + → IN, − → GND.','OUT delivers regulated +5 V to power Arduino 5V rail, LEDs, or sensors.','Real hardware: add 0.33 µF on IN and 0.1 µF on OUT to prevent oscillation.'],ex:'Do not confuse pinout with 79xx negative regulators (GND-IN-OUT)!'}
+    '7805':{t:'7805 (+5 V Linear Regulator) Guide',w:'Front view pinout: Pin 1 = IN, Pin 2 = GND, Pin 3 = OUT. Input needs ≥ 7 V DC.',steps:['Connect 9 V or 12 V battery + → IN, − → GND.','OUT delivers regulated +5 V to power Arduino 5V rail, LEDs, or sensors.','Real hardware: add 0.33 µF on IN and 0.1 µF on OUT to prevent oscillation.'],ex:'Do not confuse pinout with 79xx negative regulators (GND-IN-OUT)!'},
+    cap_elec:{t:'Electrolytic Capacitor — Slow LED Fade Guide',w:'POLARIZED! Always connect + (longer leg) to positive supply and − (white stripe) to GND. Reversing damages real capacitors!',steps:['For **slow LED fade-OFF**: wire Battery + → Switch → Node → Cap(+) & 220Ω → LED → GND.','For **slow LED fade-ON**: add a 1 kΩ resistor between Switch and Node so the cap charges gradually (τ = R·C)!','Larger capacitance (`470µF`, `1000µF`, `2200µF`) holds the LED lit longer after power turns off.','Watch the live yellow (charging) / cyan (discharging) fill bar right on the capacitor body!'],ex:'Template: "Capacitor Slow LED Fade (RC)"'},
+    inductor:{t:'Inductor Coil — RL & Flyback Spike Guide',w:'Inductors resist sudden changes in current and generate a **high-voltage flyback spike** when switched off without a diode!',steps:['Connect a **1N4007 flyback diode** in reverse-parallel across the coil (K→+, A→−) to suppress voltage spikes.','When disconnected without a diode, watch the yellow ⚡ spike alert flash on the coil.'],ex:'Used in relays, motors, DC-DC buck/boost converters, and filters.'},
+    transformer:{t:'Step-Down / Isolation Transformer Guide',w:'Transformers **block steady DC** — they only transfer AC or pulsed signals across their isolated magnetic core.',steps:['Connect a **Function Generator (SQUARE)** or **Signal Generator** to P1/P2.','Measure stepped-down isolated voltage on S1/S2 (`Vout = Vin × ratio`).'],ex:'Set `ratio` (e.g. `0.5` = 2:1 step-down, `2.0` = step-up) in Inspector.'},
+    zener:{t:'Zener Diode — Voltage Clamping Guide',w:'Connect in **reverse bias** (K to positive rail, A to GND) with a series resistor to regulate/clamp voltage at `Vz`!',steps:['Series resistor limits Zener current (e.g. 9 V → 220 Ω → Zener K → GND).','Output node at K is clamped cleanly to `Vz` (default 5.1 V, editable in Inspector).'],ex:'Protects 3.3 V / 5 V microcontroller inputs from overvoltage.'},
+    tvs:{t:'TVS Diode — Surge Protection Guide',w:'Connect across supply rails in reverse bias — stays invisible until voltage exceeds `Vclamp` (default 12 V).',steps:['When a spike exceeds `Vclamp`, the TVS clamps the line and flashes `CLAMP!`'],ex:'Used on automotive, USB, and motor power lines.'},
+    bridge_rect:{t:'Full-Wave Bridge Rectifier Guide',w:'Outputs positive DC on `+` and negative on `−` regardless of AC1/AC2 polarity (~1.4 V diode drop).',steps:['Feed AC or reversed battery polarity into AC1/AC2.','Add a smoothing capacitor (`470µF`–`1000µF`) across `+` and `−` to reduce ripple!'],ex:'Measure `+` to `−` with a Voltmeter and swap AC1/AC2 leads to test.'},
+    cd4017:{t:'CD4017 Decade Counter (LED Chaser) Guide',w:'Power VDD (16) → 5V and VSS (8) → GND. Each rising edge on CLK advances Q0→Q1→...→Q9!',steps:['Connect LEDs (via 220Ω) from Q0..Q9 to GND.','Toggle `autoClk` ON in Inspector or tap **Pulse Step** to watch outputs chase!','Drive RESET HIGH to return immediately to Q0.'],ex:'Classic Knight Rider / LED roulette chaser IC!'},
+    cd4511:{t:'CD4511 BCD-to-7-Segment Driver Guide',w:'Active-LOW control pins: `LT` = Lamp Test (all segments ON), `BL` = Blanking (all OFF).',steps:['Feed 4-bit binary BCD on D,C,B,A (0–9).','Wire `A_OUT..G_OUT` → 220Ω → `seg7` display A..G (with `CC` → GND).'],ex:'Displays digits 0–9 cleanly on the live 7-Segment Display!'},
+    cd4026:{t:'CD4026 Decade Counter + 7-Segment Guide',w:'Combines a decade counter and 7-segment driver in one DIP-16 chip!',steps:['Wire `A..G` directly to `seg7` display (`CC` → GND).','Pulse `CLK` or click **Pulse Step** in Inspector to count 0 → 9!'],ex:'Connect `RST` HIGH to reset back to 0.'},
+    '74hc74':{t:'74HC74 Dual D Flip-Flop Guide',w:'`PRE` and `CLR` are **active-LOW** asynchronous override pins!',steps:['Feed data into `1D` and toggle `1CLK` LOW → HIGH to latch `1D` onto `1Q` (`1QN` is inverted).','Pull `1CLR` LOW to force `1Q = 0`; pull `1PRE` LOW to force `1Q = 1`.'],ex:'Building block of registers, dividers, and button latches.'},
+    a4988:{t:'A4988 Bipolar Stepper Driver Guide',w:'`EN` is active-LOW; tie `RST` and `SLP` HIGH so outputs stay active!',steps:['Power `VMOT` (motor supply) and `VDD` (logic 5V).','Wire `1A/1B/2A/2B` to a Bipolar Stepper Motor (`nema17`/`stepper`).','Pulse `STEP` (or click **Pulse Step**) to advance coils; toggle `DIR` to reverse!'],ex:'Used in 3D printers, CNC machines, and camera sliders.'},
+    seg7:{t:'7-Segment Display (1-Digit) Guide',w:'Common Cathode (`CC`/`CC2`): connect `CC` → GND and drive `A..G, DP` HIGH through 220Ω resistors!',steps:['Pair directly with **CD4511** or **CD4026** to display live digits 0–9.','Each segment glows individually when its pin ≥ 1.8 V and `CC` is grounded.'],ex:'Common anode? Check pinout before real hardware wiring.'},
+    rot_sw:{t:'Rotary Selector Switch (4-Pos) Guide',w:'Click the switch on canvas to rotate `COM` between `P1`, `P2`, `P3`, and `P4`.',steps:['Wire `COM` to supply or signal, and different loads to `P1..P4`.','Tap on canvas or change `pos` in Inspector to switch channels!'],ex:'Great for mode selectors and multi-speed fan controls.'}
   };
   if(specific[type])return specific[type];
   if(r.logic)return{t:`${r.name} Logic Gate Guide`,w:`Always power ${r.logic.vcc} (+5V) and ${r.logic.gnd} (0V) first! Never leave real CMOS inputs floating.`,steps:[`Connect ${r.logic.vcc} → 5 V and ${r.logic.gnd} → GND.`,`Rotate 270° (\`R\`) to straddle the breadboard center channel cleanly.`,`Gate operation: **${r.logic.op}** across ${r.logic.g.length} gate sections.`,`First gate: ${r.logic.g[0].filter(Boolean).join(' / ')}.`,`Connect output through a 220 Ω resistor → LED → GND to observe logic state!`],ex:'Use a pull-down 10 kΩ resistor on button inputs to avoid floating HIGH/LOW.'};
@@ -2873,6 +3665,7 @@ function getComponentHint(type){
   if(r.cat==='Boards')return{t:`${r.name} Quick Wiring Guide`,w:`Logic level: **${r.v||'5V'}**. Do NOT feed 5 V directly into 3.3 V GPIO pins on ESP32 / Pico / STM32 / Raspberry Pi!`,steps:['All GND pins on this board are internally tied to one common ground.',`Use digital pins for LEDs (always with 220 Ω resistor!), buttons, and relays.`,`Power small sensors from 5V/3V3; power motors from an external battery via L293D/L298N.`,`Press **▶ Run** to execute the supported Arduino sketch subset in the Code tab.`],ex:'Template: "Arduino LED + White Breadboard"'};
   if(r.kind==='stim')return{t:`${r.name} — Environment Stimulus`,w:'Drag directly near a matching sensor (no wires required!). Toggle ON/OFF or adjust Radius & Intensity in Inspector.',steps:['Place a matching sensor on the canvas and power its VCC/GND pins.',`Drag this **${r.stimKind.toUpperCase()}** card inside its dashed detection circle.`,`Watch the animated detection beam, green **!** badge, and live sensor voltage update immediately!`],ex:'Template: "Sensor Lab (Flame, Smoke, Gas, Magnet)"'};
   if(r.cat==='Sensors')return{t:`${r.name} Sensor Guide`,w:'Power VCC and GND first before reading output pins!',steps:[`Wire VCC → 5 V (or 3.3 V per datasheet) and GND → Ground.`,`Connect signal pin (${r.pins.map(p=>p.lbl).filter(x=>!/VCC|VDD|GND|NC/i.test(x)).join(', ')||'OUT'}) to a Voltmeter, LED, or MCU pin.`,`Drag matching **Environment Stimuli** (Flame, Smoke, Gas, Magnet, Hand, Rain, Sun) near this sensor to test live!`],ex:'Template: "Sensor Lab (Flame, Smoke, Gas, Magnet)"'};
+  if(r.isCap)return{t:`${r.name} (RC Charge/Discharge)`,w:r.capPolar?`POLARIZED (${r.capMaxV}V max)! Connect + to higher voltage and − to GND.`:`Non-polarized capacitor (${r.capMaxV}V max).`,steps:['For **slow LED fade-OFF**: connect in parallel with your LED+resistor load (`+` to LED anode side, `−` to GND).','For **slow LED fade-ON**: place a series resistor (`1kΩ`) between battery/switch and the capacitor+LED node.','Formula: `τ = R × C` (e.g. `1kΩ × 2200µF = 2.2 s`). Adjust `uF` in Inspector to tune fade speed!'],ex:'Template: "Capacitor Slow LED Fade (RC)"'};
   if(r.cat==='Breadboards')return{t:`${r.name} Connectivity Guide`,w:r.bbBreak?'IMPORTANT: This 830-pt board has a MID-RAIL POWER BREAK — add jumper wires across the center gap if you need continuous rails!':'Each 5-hole column in A–E is joined; F–J is separate across the center trough.',steps:['Drop resistors, LEDs, transistors, or DIP ICs directly onto holes — they auto-lock to the breadboard!','Moving the breadboard moves **all attached parts** cleanly with it.','Use **Beautify** (`Alt+B`) to tidy wires and lock floating parts onto holes.'],ex:'Rows A–E ≠ Rows F–J across the center gap.'};
   if(r.type.startsWith('led'))return{t:`${r.name} Wiring Guide`,w:'NEVER connect an LED directly across 5 V without a 220 Ω–1 kΩ series resistor!',steps:['Pin A (+) = Anode (longer leg); Pin K (−) = Cathode (flat edge).','Wire: +5 V / MCU Pin → 220 Ω resistor → LED A → LED K → GND.','Safe target current: 10–20 mA.'],ex:'Template: "Arduino LED + White Breadboard"'};
   if(r.kind==='mech')return{t:`${r.name} (Mechanical Part)`,w:'Non-electrical part with no pins — used for robot layout and mounting visualization.',steps:['Drag beneath or beside motors, sensors, and controller boards to plan physical spacing.','Press `R` to rotate in 90° steps.'],ex:'Template: "2WD Robot Assembly (L298N)"'};
@@ -3079,7 +3872,7 @@ $('#ws').addEventListener('mousedown',e=>{
   const cm_=e.target.closest('.comp');
   if(cm_){
     const id=cm_.dataset.id,c=ST.comps.find(x=>x.id===id);if(!c)return;
-    const isSw=['sw','slide_sw','limit_sw','dip_sw','reed_sw'].includes(c.type);
+    const isSw=['sw','slide_sw','limit_sw','dip_sw','reed_sw','rot_sw','tilt','sw420'].includes(c.type);
     const isBtn=c.type==='btn';
     if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}
     else if(!sel.has(id))sel=new Set([id]);
@@ -3151,6 +3944,15 @@ window.addEventListener('mouseup',()=>{
       else if(c.type==='dip_sw'){
         const idx=clamp(Math.floor((drag.tapWy-6)/12)+1,1,4);
         c.props['s'+idx]=!c.props['s'+idx];sfx('toggle');toast(`${c.name} SW${idx}: ${c.props['s'+idx]?'ON':'OFF'}`,1100);
+      }
+      else if(c.type==='rot_sw'){
+        c.props.pos=(clamp(+c.props.pos||1,1,4)%4)+1;sfx('toggle');toast(`${c.name}: COM → P${c.props.pos}`,1100);
+      }
+      else if(c.type==='tilt'){
+        c.props.tilted=!c.props.tilted;sfx('toggle');toast(`${c.name}: ${c.props.tilted?'TILTED':'LEVEL'}`,1100);
+      }
+      else if(c.type==='sw420'){
+        c.props.vib=!c.props.vib;sfx('toggle');toast(`${c.name}: ${c.props.vib?'SHAKING!':'STILL'}`,1100);
       }
     }else if(drag.moved&&!drag.movedBB){
       if(holeSnap(drag.o.map(o=>o[0])))sfx('snap');
@@ -3248,6 +4050,15 @@ function inspect(){
         </div>
         <div style="font-size:10.5px;color:var(--mu)">${bbCnt} breadboard(s) · ${stCnt} active stimulus item(s)</div>
       </div>
+      ${(()=>{
+        const recs=getRecentTypes();
+        if(!recs.length)return'';
+        return`<div class="sect"><div class="row" style="justify-content:space-between"><b style="font-size:11.5px">🕒 Recently Added</b><a href="#" id="qRecClr" style="font-size:10px;color:var(--mu);text-decoration:none">Clear</a></div>
+          <div class="row" style="margin-top:6px;gap:4px">
+            ${recs.slice(0,8).map(t=>`<button class="sm" data-rec="${esc(t)}" title="${esc(REG[t].name)}">+ ${esc(REG[t].name.split(' (')[0].slice(0,16))}</button>`).join('')}
+          </div>
+        </div>`;
+      })()}
       <div class="sect"><b style="font-size:11.5px">Quick Add Parts</b>
         <div class="row" style="margin-top:6px">
           <button id="qAddBB" class="sm">+ BB 400</button>
@@ -3272,12 +4083,17 @@ function inspect(){
           <kbd>Space</kbd>+drag Pan · <kbd>Ctrl+Shift+T</kbd> QA
         </div>
       </div>`;
-    if($('#qAddBB'))$('#qAddBB').onclick=()=>{snap();addComp('bb',360,60);render()};
-    if($('#qAddBB8'))$('#qAddBB8').onclick=()=>{snap();addComp('bb830',240,60);render()};
-    if($('#qAddUno'))$('#qAddUno').onclick=()=>{snap();addComp('uno',40,80);render()};
-    if($('#qAdd555'))$('#qAdd555').onclick=()=>{snap();addComp('ne555',260,120,null,270);render()};
-    if($('#qAddFlame'))$('#qAddFlame').onclick=()=>{snap();addComp('stim_flame',200,20);render()};
-    if($('#qAddRpi'))$('#qAddRpi').onclick=()=>{snap();addComp('rpi4',40,260);render()};
+    if($('#qRecClr'))$('#qRecClr').onclick=e=>{e.preventDefault();clearRecent();toast('Cleared recent components')};
+    el.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{
+      const r=$('#ws').getBoundingClientRect(),p=toW(r.left+r.width/2,r.top+r.height/2);
+      placeComp(b.dataset.rec,p[0],p[1]);
+    });
+    if($('#qAddBB'))$('#qAddBB').onclick=()=>{snap();recordRecent('bb');addComp('bb',360,60);render()};
+    if($('#qAddBB8'))$('#qAddBB8').onclick=()=>{snap();recordRecent('bb830');addComp('bb830',240,60);render()};
+    if($('#qAddUno'))$('#qAddUno').onclick=()=>{snap();recordRecent('uno');addComp('uno',40,80);render()};
+    if($('#qAdd555'))$('#qAdd555').onclick=()=>{snap();recordRecent('ne555');addComp('ne555',260,120,null,270);render()};
+    if($('#qAddFlame'))$('#qAddFlame').onclick=()=>{snap();recordRecent('stim_flame');addComp('stim_flame',200,20);render()};
+    if($('#qAddRpi'))$('#qAddRpi').onclick=()=>{snap();recordRecent('rpi4');addComp('rpi4',40,260);render()};
     if($('#qBeau'))$('#qBeau').onclick=beautifyCircuit;
     if($('#qFit'))$('#qFit').onclick=fitView;
     if($('#qQA'))$('#qQA').onclick=openTests;
@@ -3295,7 +4111,7 @@ function inspect(){
     <div class="fld"><label>Rotation</label><span>${c.rot||0}°</span></div>`;
   for(const k in r.props){
     const d=r.props[k],v=c.props[k];
-    const lbl=k==='ohms'?'Ohms':k==='pos'?'Position %':k==='light'?'Light %':k==='dist'?'Distance cm':k==='temp'?'Temp °C':k==='hum'?'Humidity %':k==='volts'?'Volts':k==='angle'?'Angle °':k==='byte'?'Byte (0-255)':k==='sun'?'Sunlight %':k;
+    const lbl=k==='ohms'?'Ohms':k==='pos'?'Position':k==='light'?'Light %':k==='dist'?'Distance cm':k==='temp'?'Temp °C':k==='hum'?'Humidity %':k==='volts'?'Volts':k==='angle'?'Angle °':k==='byte'?'Byte (0-255)':k==='sun'?'Sunlight %':k==='uF'?'Cap (uF/nF/F)':k==='maxV'?'Max Volts':k==='vz'?'Zener Vz':k==='vclamp'?'Clamp V':k==='ratio'?'Turns Ratio':k==='vout'?'Vout Target':k==='bend'?'Bend %':k==='force'?'Force %':k==='jx'?'Joy X %':k==='jy'?'Joy Y %':k==='tripI'?'Trip Amps':k==='autoClk'?'Auto Clock':k==='freq1'?'Freq 1 Hz':k==='freq2'?'Freq 2 Hz':k==='simHz'?'Sim Clk Hz':k==='bright'?'Bright %':k==='irHit'?'IR Signal':k==='tilted'?'Tilted':k==='vib'?'Vibration':k==='full'?'Full LED':k;
     let inp='';
     if(d.t==='sel')inp=`<select data-k="${k}">${d.o.map(o=>`<option value="${o}" ${o==v?'selected':''}>${o}</option>`).join('')}</select>`;
     else if(d.t==='rng')inp=`<div class="row" style="flex-wrap:nowrap"><input type="range" data-k="${k}" min="${d.min??0}" max="${d.max??100}" value="${v}" style="flex:1"><b style="font-size:10.5px;width:32px;text-align:right" data-kv="${k}">${v}</b></div>`;
@@ -3306,6 +4122,21 @@ function inspect(){
   }
   if(r.isSound){
     h+=`<div style="margin:6px 0"><button id="itestsnd" class="sm run" style="width:100%">🔊 Test Sound (${esc(r.name)})</button></div>`;
+  }
+  if(r.isCap){
+    const cs=capState[c.id]||{V:0,mode:'idle',refV:5};
+    const ct=lastAnalysis&&lastAnalysis.capTargets&&lastAnalysis.capTargets[c.id];
+    const tauS=ct?ct.tau:0;
+    const pct=clamp(Math.abs(cs.V)/Math.max(1,cs.refV||5)*100,0,100);
+    const barCol=cs.mode==='charge'?'#eab308':cs.mode==='discharge'?'#06b6d4':'#16a34a';
+    h+=`<div style="background:var(--ln2);border:1px solid var(--ln);border-radius:9px;padding:7px 9px;margin:6px 0;font-size:11px">
+      <div class="row" style="justify-content:space-between"><b>⚡ Cap Charge: ${cs.V.toFixed(2)} V (${pct.toFixed(0)}%)</b><span style="color:var(--mu);text-transform:uppercase;font-size:9.5px">${esc(cs.mode)}</span></div>
+      <div style="height:6px;background:var(--gr);border-radius:99px;overflow:hidden;margin:5px 0"><div style="height:100%;width:${pct.toFixed(0)}%;background:${barCol};transition:width .1s"></div></div>
+      <div class="row" style="justify-content:space-between;color:var(--mu);font-size:10px"><span>τ = R·C ≈ ${tauS>=1?tauS.toFixed(2)+' s':(tauS*1000).toFixed(0)+' ms'}</span><button id="icapdis" class="sm">Discharge 0V</button></div>
+    </div>`;
+  }
+  if(r.is4017||r.is4026||r.isStepperDrv){
+    h+=`<div class="row" style="margin:6px 0"><button id="iseqstep" class="sm pri">⏭ Pulse Step</button><button id="iseqrst" class="sm">↺ Reset</button></div>`;
   }
   h+=`<p style="font-size:11px;color:var(--mu);margin:8px 0">${esc(r.desc)}${r.v?'<br><b>Logic:</b> '+esc(r.v):''}</p>`;
   h+=`<p style="font-size:10.5px;color:var(--mu)"><b>Pinout verified:</b> ${r.pinVerified?'Yes (standard package)':'Check datasheet'}<br><b>Ref:</b> ${esc(r.datasheet)}</p>`;
@@ -3348,6 +4179,18 @@ function inspect(){
   $('#idel').onclick=()=>act('del');
   if($('#ihint'))$('#ihint').onclick=()=>openHintModal(c.type);
   if($('#itestsnd'))$('#itestsnd').onclick=()=>testSoundPreview(c);
+  if($('#icapdis'))$('#icapdis').onclick=()=>{capState[c.id]={V:0,I:0,mode:'idle',refV:5};render();toast(`${c.name} discharged to 0 V`)};
+  if($('#iseqstep'))$('#iseqstep').onclick=()=>{
+    const sq=seqState[c.id]||(seqState[c.id]={count:+(c.props.count||0),step:0,lastClk:0,lastStep:0});
+    if(r.is4017||r.is4026){sq.count=(sq.count+1)%10;c.props.count=sq.count;toast(`${c.name} → ${sq.count}`)}
+    else if(r.isStepperDrv){sq.step=(sq.step||0)+1;toast(`${c.name} step #${sq.step}`)}
+    render();
+  };
+  if($('#iseqrst'))$('#iseqrst').onclick=()=>{
+    seqState[c.id]={count:0,step:0,lastClk:0,lastStep:0};
+    if(c.props.count!==undefined)c.props.count=0;
+    render();toast(`${c.name} reset to 0`);
+  };
   if($('#ibbd'))$('#ibbd').onclick=()=>{snap();detachFromBB(c);render();toast('Detached from breadboard')};
   if($('#ibba'))$('#ibba').onclick=()=>{snap();const n=holeSnap([c]);render();toast(n?'Locked to breadboard holes!':'Move closer to a breadboard first.')};
 }
@@ -3364,6 +4207,35 @@ function drawWiresList(){
 }
 
 /* ==========================================================================
+   RECENTLY ADDED COMPONENTS (Persisted MRU list for 1-click reuse)
+   ========================================================================== */
+const RECENT_KEY='__recent__';
+let recentTypes=(()=>{
+  try{const a=JSON.parse(localStorage.getItem(LS_RECENT));return Array.isArray(a)?a.filter(t=>typeof t==='string'):[]}catch(e){return[]}
+})();
+function saveRecent(){try{localStorage.setItem(LS_RECENT,JSON.stringify(recentTypes))}catch(e){}}
+function getRecentTypes(){
+  const valid=recentTypes.filter(t=>REG[t]);
+  if(valid.length)return valid;
+  // If user has no saved history yet, offer unique parts from the open project for instant reuse
+  const seen=[],cur=ST&&Array.isArray(ST.comps)?ST.comps:[];
+  for(const c of cur){if(REG[c.type]&&!isBB(c.type)&&!seen.includes(c.type)){seen.push(c.type);if(seen.length>=8)break}}
+  return seen;
+}
+function recordRecent(t){
+  if(!t||!REG[t])return;
+  recentTypes=[t,...recentTypes.filter(x=>x!==t)].slice(0,12);
+  saveRecent();
+  if($('#llist'))drawLib();
+}
+function clearRecent(){
+  recentTypes=[];
+  saveRecent();
+  if($('#llist'))drawLib();
+  inspect();
+}
+
+/* ==========================================================================
    COMPONENT LIBRARY (Searchable, category filter, tier filter, collapsible)
    ========================================================================== */
 $('#lcat').innerHTML='<option value="*">All categories</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join('');
@@ -3373,6 +4245,16 @@ function drawLib(){
   const simF=$('#lsim').value||'*';
   const all=Object.values(REG);
   let shown=0,html='';
+  if(!q&&catF==='*'){
+    const recs=getRecentTypes().map(t=>REG[t]).filter(r=>r&&(simF==='*'||r.sim===simF));
+    if(recs.length){
+      const isCol=collapsedCats.has(RECENT_KEY);
+      html+=`<div class="cat-h" data-cat="${RECENT_KEY}"><span>🕒 Recently Added (${recs.length})</span><span style="display:inline-flex;align-items:center;gap:6px"><a href="#" data-recclr="1" style="font-size:9.5px;color:var(--cy);text-decoration:none;text-transform:none;font-weight:600">Clear</a>${isCol?'▸':'▾'}</span></div>`;
+      if(!isCol){
+        html+=recs.map(r=>`<div class="li" draggable="true" data-t="${r.type}" title="${esc(r.desc)}">${thumbSvg(r)}<div class="li-meta"><b>${esc(r.name)}</b><small><span class="bdot ${r.sim}"></span>${r.kind==='mech'?'mechanical':r.kind==='stim'?'drag near sensor':r.pins.length+' pins'} · ${r.sim==='level1'?'Sim L1':r.sim==='level2'?'Sim L2':r.sim==='mech'?'Mech':r.sim==='stim'?'Photo Stim':'Ref'}</small></div></div>`).join('');
+      }
+    }
+  }
   CATS.forEach(cat=>{
     if(catF!=='*'&&catF!==cat)return;
     const list=all.filter(r=>{
@@ -3394,6 +4276,7 @@ function drawLib(){
 }
 $('#llist').addEventListener('dragstart',e=>{const t=e.target.closest('.li');if(t)e.dataTransfer.setData('text/plain',t.dataset.t)});
 $('#llist').addEventListener('click',e=>{
+  if(e.target.closest('[data-recclr]')){e.preventDefault();e.stopPropagation();clearRecent();toast('Cleared recent components');return}
   const ch=e.target.closest('.cat-h');
   if(ch){const c=ch.dataset.cat;collapsedCats.has(c)?collapsedCats.delete(c):collapsedCats.add(c);drawLib();return}
   const t=e.target.closest('.li');if(!t)return;
@@ -3411,9 +4294,11 @@ $('#lcollapse').onclick=e=>{
 function placeComp(t,x,y){
   const r=REG[t];if(!r)return;
   snap();
+  recordRecent(t);
   const id=addComp(t,sn(x-r.w/2),sn(y-r.h/2));
   if(holeSnap([ST.comps.find(c=>c.id===id)]))sfx('snap');
   sel=new Set([id]);selW=null;render();
+  if(isMobileView()&&typeof closeMobSheets==='function')closeMobSheets();
 }
 $('#ws').addEventListener('dragover',e=>e.preventDefault());
 $('#ws').addEventListener('drop',e=>{
@@ -3515,13 +4400,13 @@ function burnCheck(a){
   });
 }
 async function startSim(){
-  if(running)return;save(true);cpu.pins={};cpu.baud=0;simTime=0;scopeHist={};freqState={};fx.said.clear();ST.comps.forEach(c=>{delete c.blown;delete c.hot});
+  if(running)return;save(true);cpu.pins={};cpu.baud=0;simTime=0;scopeHist={};freqState={};capState={};indState={};seqState={};if(capTickTimer){clearInterval(capTickTimer);capTickTimer=null}fx.said.clear();ST.comps.forEach(c=>{delete c.blown;delete c.hot});
   if(soundOn)ensureAudio();
   else clog('Sound is Muted — click "Sound" in the toolbar to hear buzzers, sirens & speakers.','l-warn');
   const mcu=ST.comps.find(c=>c.type==='uno'||c.type==='unor4'||c.type==='nano');
   running=true;setRun(true);
   clearInterval(simTickTimer);
-  simTickTimer=setInterval(()=>{if(!running)return;simTime+=0.1;lastAnalysis=analyze();burnCheck(lastAnalysis);renderFast();debug(lastAnalysis)},100);
+  simTickTimer=setInterval(()=>{if(!running)return;simTime+=0.08;stepDynamic(0.08);lastAnalysis=analyze();burnCheck(lastAnalysis);renderFast();debug(lastAnalysis)},80);
   if(!mcu){sfx('run');clog('Simulation started (hardware/analog/IC/instrument mode).','l-ok');render();return}
   let prog;try{prog=compile(cm.getValue())}catch(e){running=false;clearInterval(simTickTimer);setRun(false);clog('Compile error: '+e.message,'l-err');$$('[data-bt]')[0].click();return}
   sfx('run');clog(`Simulation started on ${mcu.name} (Level 1+2 educational model).`,'l-ok');
@@ -3534,10 +4419,10 @@ async function startSim(){
   catch(e){if(running){clog('Runtime error: '+e.message,'l-err');stopSim()}}
 }
 function stopSim(){
-  if(!running)return;running=false;clearInterval(simTickTimer);cpu.pins={};stopAllAudio();setRun(false);sfx('stop');ST.comps.forEach(c=>{delete c.blown;delete c.hot});
+  if(!running)return;running=false;clearInterval(simTickTimer);if(capTickTimer){clearInterval(capTickTimer);capTickTimer=null}cpu.pins={};stopAllAudio();setRun(false);sfx('stop');ST.comps.forEach(c=>{delete c.blown;delete c.hot});
   clog('Simulation stopped.','l-in');render();
 }
-function setRun(r){$('#wsw').classList.toggle('live',!!r);if(r){const b=$('#wsw').getBoundingClientRect();fxRing(b.x+b.width/2,b.y+b.height/2,'#258c63',220)}$('#simst').textContent=r?'Running':'Stopped';$('#simst').classList.toggle('is-run',!!r);$('#simst').style.color=r?'var(--ok)':'';$('#simst').style.borderColor=r?'var(--ok)':''}
+function setRun(r){$('#wsw').classList.toggle('live',!!r);if(r){const b=$('#wsw').getBoundingClientRect();fxRing(b.x+b.width/2,b.y+b.height/2,'#258c63',220)}$('#simst').textContent=r?'Running':'Stopped';$('#simst').classList.toggle('is-run',!!r);$('#simst').style.color=r?'var(--ok)':'';$('#simst').style.borderColor=r?'var(--ok)':'';const mr=$('#mobRun');if(mr){mr.classList.toggle('is-run',!!r);mr.innerHTML=r?'<span class="mi">■</span><span>Stop</span>':'<span class="mi">▶</span><span>Run</span>'}}
 
 /* ==========================================================================
    TEMPLATES, PROJECTS, DASHBOARD & DEMO CIRCUIT
@@ -3614,6 +4499,24 @@ const TPL=[
     addWire(hl,'DO',vm3,'+',{color:'#dc2626',width:3,route:'free',pts:[[276,307],[276,340],[436,340],[436,298]]});
     addWire(bat,'−',vm3,'−',{color:'#1e242b',width:3,route:'free',pts:[[292,195],[292,298]]});
   }},
+  {n:'Capacitor Slow LED Fade (RC)',d:'Flip the switch ON to slowly charge the 2200µF cap and fade the LED ON; flip OFF to watch the LED slowly dim out!',c:'SerialHello',b(){
+    const bat=addComp('bat',20,110,{volts:5});
+    const sw=addComp('sw',120,114,{on:true});
+    const rc=addComp('res_1k',200,120,{ohms:1000});
+    const cap=addComp('cap_2200',290,150,{uF:'2200uF',maxV:16});
+    const rLed=addComp('res_220',360,120,{ohms:220});
+    const led=addComp('led_red',450,104,{color:'red'});
+    const vm=addComp('voltmeter',260,24);
+    addWire(bat,'+',sw,'1',{color:'#e53935',width:3.5});
+    addWire(sw,'2',rc,'1',{color:'#f97316',width:3.5});
+    addWire(rc,'2',cap,'+',{color:'#eab308',width:3.5,route:'ortho'});
+    addWire(cap,'+',rLed,'1',{color:'#eab308',width:3.5});
+    addWire(rLed,'2',led,'A',{color:'#ef4444',width:3.5});
+    addWire(cap,'−',bat,'−',{color:'#1e242b',width:3.5,route:'free',pts:[[314,220],[20,220]]});
+    addWire(led,'K',cap,'−',{color:'#1e242b',width:3.5,route:'free',pts:[[469,220],[314,220]]});
+    addWire(cap,'+',vm,'+',{color:'#06b6d4',width:2.8,route:'free',pts:[[302,110],[384,110],[384,62]]});
+    addWire(cap,'−',vm,'−',{color:'#1e242b',width:2.8,route:'free',pts:[[250,194],[250,62]]});
+  }},
   {n:'Sound & Siren Alarm Lab',d:'Real Web Audio! Flip each switch during Run to hear Active Buzzer, Siren, Pulse Beeper & 8Ω Speaker!',c:'SerialHello',b(){
     const bat=addComp('bat',20,160,{volts:5});
     const sw1=addComp('sw',130,40,{on:true}),bz=addComp('buzzer',240,22);
@@ -3632,6 +4535,7 @@ function openProject(p){
   P=p;ST={comps:JSON.parse(JSON.stringify(p.comps||[])),wires:JSON.parse(JSON.stringify(p.wires||[]))};
   cnt={};ST.comps.forEach(c=>{const pre=(REG[c.type]?.pre||c.type.toUpperCase().slice(0,4));const m=(c.name||'').match(/\d+$/);if(m)cnt[pre]=Math.max(cnt[pre]||0,+m[0])});
   hist=[];fut=[];sel.clear();selW=null;wiring=null;nailMode=false;$('#nailBtn').classList.remove('on');
+  capState={};indState={};seqState={};if(capTickTimer){clearInterval(capTickTimer);capTickTimer=null}
   $('#dash').classList.add('hide');$('#ed').classList.remove('hide');
   $('#pname').value=p.name||'Untitled';$('#baud').value=p.baud||'9600';
   if(!cm)initCM();cm.setValue(p.code||SAMPLES.Blink);
@@ -3644,7 +4548,7 @@ function newProject(name,build,code){
   if(build){build();p.comps=ST.comps;p.wires=ST.wires}
   openProject(p);save(true);
 }
-function home(){stopSim();stopAllAudio();save(true);$('#ed').classList.add('hide');$('#dash').classList.remove('hide');drawDash()}
+function home(){stopSim();stopAllAudio();if(capTickTimer){clearInterval(capTickTimer);capTickTimer=null}save(true);$('#ed').classList.add('hide');$('#dash').classList.remove('hide');drawDash()}
 
 function drawDash(){
   const all=Object.values(REG);
@@ -3667,6 +4571,7 @@ function drawDash(){
     ['linear-gradient(135deg,#7c3aed,#10b981)','Analog','Op-Amp + DMM'],
     ['linear-gradient(135deg,#0284c7,#6366f1)','Digital','Shift Reg'],
     ['linear-gradient(135deg,#ea580c,#e11d48)','Live Sensors','Photo Stimuli'],
+    ['linear-gradient(135deg,#0891b2,#2563eb)','Analog RC','Slow LED Fade'],
     ['linear-gradient(135deg,#f59e0b,#ef4444)','Web Audio','Sound & Siren']
   ];
   $('#dtpl').innerHTML=TPL.map((t,i)=>({t,i})).filter(({t})=>(t.n+t.d).toLowerCase().includes(q)).map(({t,i})=>{
@@ -3737,6 +4642,7 @@ function pasteClip(){
   snap();const m={};
   const ns=clip.c.map(c=>{const n=uid();m[c.id]=n;cnt[c.type]=(cnt[c.type]||0)+1;return{...c,id:n,x:c.x+24,y:c.y+24,name:(REG[c.type].pre||c.type)+cnt[c.type],props:{...c.props}}});
   ST.comps.push(...ns);
+  ns.forEach(c=>recordRecent(c.type));
   clip.w.forEach(w=>ST.wires.push({id:uid(),a:[m[w.a[0]],w.a[1]],b:[m[w.b[0]],w.b[1]],pts:(w.pts||[]).map(([x,y])=>[x+24,y+24]),color:w.color,width:w.width||4,route:w.route||'free',dir:w.dir||'none',nailed:true}));
   sel=new Set(ns.map(c=>c.id));selW=null;render();
 }
@@ -4254,7 +5160,186 @@ T('Audio','3-arg tone(pin,freq,dur) & BuzzerMelody compile cleanly','Arduino ton
   const ok=p.setup.length>=1&&p.loop.some(s=>/^tone\(/.test(s.src))&&p.loop.some(s=>/^noTone\(/.test(s.src));
   return[ok,`setup=${p.setup.length}, loop=${p.loop.length}`];
 });
-window.TRICARD_QA={runTests,TESTS,REG,getState:()=>ST,demoBuild,openTests,beautifyCircuit,getComponentHint,holeSnap,detachFromBB,addWire,addComp,insertNailPoint,scaleWireSlack,flipWireBend,analyze};
+T('Unique Parts','Capacitor RC charge & slow LED fade-ON / fade-OFF','LED slowly ramps ON while charging and stays LIT fading OFF when switch opens',()=>tmp(()=>{
+  capState={};
+  const bat=addComp('bat',0,0,{volts:5});
+  const sw=addComp('sw',80,0,{on:true});
+  const rc=addComp('res_1k',160,0,{ohms:1000});
+  const cap=addComp('cap_1000',240,60,{uF:'1000uF',maxV:16});
+  const rLed=addComp('res_220',300,0,{ohms:220});
+  const led=addComp('led_red',380,0,{color:'red'});
+  addWire(bat,'+',sw,'1');addWire(sw,'2',rc,'1');addWire(rc,'2',cap,'+');
+  addWire(cap,'+',rLed,'1');addWire(rLed,'2',led,'A');
+  addWire(cap,'−',bat,'−');addWire(led,'K',bat,'−');
+  const v0=capState[cap]?.V||0;
+  // Step 0.4s: still charging, LED should be dim or ramping
+  for(let i=0;i<10;i++)stepDynamic(0.1);
+  const vMid=capState[cap].V;
+  // Charge fully (~5s)
+  for(let i=0;i<50;i++)stepDynamic(0.1);
+  const vFull=capState[cap].V;
+  const ledOnFull=analyze().leds[led];
+  // Open switch! LED MUST stay lit from capacitor discharge, then slowly fade off!
+  ST.comps.find(c=>c.id===sw).props.on=false;
+  const ledAfterOpen=analyze().leds[led];
+  for(let i=0;i<6;i++)stepDynamic(0.05);
+  const vDecay=capState[cap].V;
+  return[vMid>1.5&&vFull>4.5&&!!ledOnFull&&!!ledAfterOpen&&vDecay<vFull&&vDecay>0.5,`v0=${v0.toFixed(1)}V v1s=${vMid.toFixed(2)}V full=${vFull.toFixed(2)}V decay=${vDecay.toFixed(2)}V ledAfter=${!!ledAfterOpen}`];
+}));
+T('Unique Parts','Polarized capacitor reverse-polarity warning','Flags error when − rail exceeds + rail',()=>tmp(()=>{
+  capState={};
+  const bat=addComp('bat',0,0,{volts:5}),cap=addComp('cap_elec',120,0);
+  addWire(bat,'+',cap,'−');addWire(bat,'−',cap,'+');
+  return[analyze().issues.some(i=>i.l==='err'&&/reverse/i.test(i.m)),'Reverse polarity detected'];
+}));
+T('Unique Parts','Zener diode clamps reverse voltage at Vz','9V through 220Ω clamped to ~5.1V',()=>tmp(()=>{
+  const bat=addComp('bat_9v',0,0,{volts:9}),r=addComp('res_220',100,0),z=addComp('zener',200,0,{vz:5.1});
+  addWire(bat,'+',r,'1');addWire(r,'2',z,'K');addWire(z,'A',bat,'−');
+  const A=analyze(),vk=A.pv(A.net(z,'K'));
+  return[vk>=4.8&&vk<=5.4&&A.compState[z]?.clamping,`Vk=${vk?.toFixed(2)}V clamping=${A.compState[z]?.clamping}`];
+}));
+T('Unique Parts','TVS diode clamps overvoltage spike','15V clamped to 12V & flags warning',()=>tmp(()=>{
+  const bat=addComp('dc_supply',0,0,{volts:15}),r=addComp('res_100',100,0),t=addComp('tvs',200,0,{vclamp:12});
+  addWire(bat,'+',r,'1');addWire(r,'2',t,'K');addWire(t,'A',bat,'−');
+  const A=analyze(),vk=A.pv(A.net(t,'K'));
+  return[vk<=12.3&&A.compState[t]?.clamping&&A.issues.some(i=>/TVS clamping/i.test(i.m)),`Vk=${vk?.toFixed(2)}V`];
+}));
+T('Unique Parts','Bridge rectifier polarity-independent DC','Reversing AC1/AC2 keeps + output positive',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:9}),br=addComp('bridge_rect',120,0);
+  addWire(bat,'+',br,'AC1');addWire(bat,'−',br,'AC2');
+  const A1=analyze(),v1=A1.pv(A1.net(br,'+'))-A1.pv(A1.net(br,'−'));
+  ST.wires=[];addWire(bat,'+',br,'AC2');addWire(bat,'−',br,'AC1');
+  const A2=analyze(),v2=A2.pv(A2.net(br,'+'))-A2.pv(A2.net(br,'−'));
+  return[v1>7&&v2>7,`fwd=${v1.toFixed(1)}V rev=${v2.toFixed(1)}V`];
+}));
+T('Unique Parts','Inductor flyback voltage spike alert','Warns when switched off without flyback diode',()=>tmp(()=>{
+  indState={};
+  const bat=addComp('bat',0,0,{volts:5}),sw=addComp('sw',80,0,{on:true}),ind=addComp('inductor',180,0);
+  addWire(bat,'+',sw,'1');addWire(sw,'2',ind,'1');addWire(ind,'2',bat,'−');
+  for(let i=0;i<10;i++)stepDynamic(0.1);
+  ST.comps.find(c=>c.id===sw).props.on=false;
+  stepDynamic(0.06);
+  const A=analyze();
+  return[A.compState[ind].flyback>1&&A.issues.some(i=>/flyback/i.test(i.m)),`spike=${A.compState[ind].flyback.toFixed(1)}V`];
+}));
+T('Unique Parts','Transformer blocks DC & scales AC signal','DC=0V out; SQUARE wave steps down 0.5×',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:10}),tr=addComp('transformer',140,0,{ratio:0.5});
+  addWire(bat,'+',tr,'P1');addWire(bat,'−',tr,'P2');
+  const dcOut=analyze().pv(analyze().net(tr,'S1'));
+  ST.comps=[];ST.wires=[];
+  const fg=addComp('func_gen',0,0,{wave:'SQUARE',amp:10,freq:1}),tr2=addComp('transformer',160,0,{ratio:0.5});
+  addWire(fg,'OUT',tr2,'P1');addWire(fg,'GND',tr2,'P2');simTime=0.1;
+  const acOut=analyze().pv(analyze().net(tr2,'S1'));
+  return[dcOut===null&&acOut>=4.5&&acOut<=5.5,`DC=${dcOut} AC=${acOut?.toFixed(2)}V`];
+}));
+T('Unique Parts','CD4017 decade counter advances Q0→Q1→Q2','Rising CLK edges step active output pin',()=>tmp(()=>{
+  seqState={};
+  const bat=addComp('bat',0,0,{volts:5}),ic=addComp('cd4017',140,0),sw=addComp('sw',60,80,{on:false});
+  addWire(bat,'+',ic,'VDD');addWire(bat,'−',ic,'VSS');addWire(bat,'+',sw,'1');addWire(sw,'2',ic,'CLK');
+  const activePin=()=>{const A=analyze();for(let i=0;i<10;i++)if(A.pv(A.net(ic,'Q'+i))>3)return i;return -1};
+  const p0=activePin();
+  ST.comps.find(c=>c.id===sw).props.on=true;stepDynamic(0.05);
+  ST.comps.find(c=>c.id===sw).props.on=false;stepDynamic(0.05);
+  const p1=activePin();
+  ST.comps.find(c=>c.id===sw).props.on=true;stepDynamic(0.05);
+  const p2=activePin();
+  return[p0===0&&p1===1&&p2===2,`Q${p0}→Q${p1}→Q${p2}`];
+}));
+T('Unique Parts','74HC74 D flip-flop latches on CLK rising edge','Captures D=1 on CLK↑ & clears with active-LOW CLR',()=>tmp(()=>{
+  seqState={};
+  const bat=addComp('bat',0,0,{volts:5}),ic=addComp('74hc74',140,0),sw=addComp('sw',60,80,{on:false});
+  addWire(bat,'+',ic,'VCC');addWire(bat,'−',ic,'GND');addWire(bat,'+',ic,'1D');addWire(bat,'+',sw,'1');addWire(sw,'2',ic,'1CLK');
+  const q0=analyze().pv(analyze().net(ic,'1Q'));
+  ST.comps.find(c=>c.id===sw).props.on=true;stepDynamic(0.05);
+  const q1=analyze().pv(analyze().net(ic,'1Q'));
+  addWire(bat,'−',ic,'1CLR');
+  const qClr=analyze().pv(analyze().net(ic,'1Q'));
+  return[q0<1&&q1>4&&qClr<1,`q0=${q0?.toFixed(1)} q1=${q1?.toFixed(1)} clr=${qClr?.toFixed(1)}`];
+}));
+T('Unique Parts','74HC138 active-LOW 3-to-8 decoder','A1=1, A0=1 pulls only Y3 LOW',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5}),ic=addComp('74hc138',140,0);
+  addWire(bat,'+',ic,'VCC');addWire(bat,'−',ic,'GND');
+  addWire(bat,'−',ic,'E1');addWire(bat,'−',ic,'E2');addWire(bat,'+',ic,'E3');
+  addWire(bat,'+',ic,'A0');addWire(bat,'+',ic,'A1');addWire(bat,'−',ic,'A2');
+  const A=analyze(),y3=A.pv(A.net(ic,'Y3')),y2=A.pv(A.net(ic,'Y2'));
+  return[y3<0.5&&y2>4,`Y3=${y3?.toFixed(1)}V Y2=${y2?.toFixed(1)}V`];
+}));
+T('Unique Parts','CD4511 BCD-to-7-Seg drives live seg7 display','BCD=8 lights all 7 segments A–G on seg7',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5}),drv=addComp('cd4511',120,0),dsp=addComp('seg7',280,0);
+  addWire(bat,'+',drv,'VCC');addWire(bat,'−',drv,'GND');addWire(bat,'−',dsp,'CC');
+  addWire(bat,'+',drv,'D');addWire(bat,'−',drv,'C');addWire(bat,'−',drv,'B');addWire(bat,'−',drv,'A');
+  [['A_OUT','A'],['B_OUT','B'],['C_OUT','C'],['D_OUT','D'],['E','E'],['F_OUT','F'],['G_OUT','G']].forEach(([a,b])=>addWire(drv,a,dsp,b));
+  const A=analyze(),segs=A.compState[dsp]?.segs||{};
+  const lit=Object.keys(segs).length;
+  return[lit===7,`lit=${lit}/7 segments`];
+}));
+T('Unique Parts','ULN2003 Darlington inverting sink','1B HIGH pulls 1C to GND, lighting load LED',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5}),u=addComp('uln2003',120,0),r=addComp('res_220',240,0),l=addComp('led_red',320,0);
+  addWire(bat,'−',u,'GND');addWire(bat,'+',r,'1');addWire(r,'2',l,'A');addWire(l,'K',u,'1C');
+  const off=analyze().leds[l];
+  addWire(bat,'+',u,'1B');
+  const on=analyze().leds[l];
+  return[!off&&!!on,`off=${!!off} on=${!!on}`];
+}));
+T('Unique Parts','LM317 adjustable regulator & BMS 3S cutoff','LM317 outputs 3.3V; BMS cuts off at 7V, passes at 11.1V',()=>tmp(()=>{
+  const bat=addComp('bat_9v',0,0,{volts:9}),reg=addComp('lm317',120,0,{vout:3.3});
+  addWire(bat,'+',reg,'IN');addWire(bat,'−',reg,'ADJ');
+  const vout=analyze().pv(analyze().net(reg,'OUT'));
+  const b2=addComp('bat',0,120,{volts:7}),bms=addComp('bms_3s',120,120);
+  addWire(b2,'+',bms,'B+');addWire(b2,'−',bms,'B-');
+  const tripLow=analyze().compState[bms]?.tripped;
+  ST.comps.find(c=>c.id===b2).props.volts=11.1;
+  const okMid=!analyze().compState[bms]?.tripped;
+  return[Math.abs(vout-3.3)<0.1&&tripLow&&okMid,`LM317=${vout?.toFixed(2)}V bmsTrip7V=${tripLow} bmsOk11V=${okMid}`];
+}));
+T('Unique Parts','Rotary switch, Flex sensor, FSR & Joystick','All 4 unique sensors/switches compute live values',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5}),rs=addComp('rot_sw',120,0,{pos:3});
+  addWire(bat,'+',rs,'COM');
+  const rOk=analyze().pv(analyze().net(rs,'P3'))>4&&analyze().pv(analyze().net(rs,'P1'))===null;
+  const fx=addComp('flex',120,100,{bend:0}),r1=addComp('res_10k',200,100);
+  addWire(bat,'+',fx,'1');addWire(fx,'2',r1,'1');addWire(r1,'2',bat,'−');
+  const f0=analyze().pv(analyze().net(fx,'2'));ST.comps.find(c=>c.id===fx).props.bend=100;const f1=analyze().pv(analyze().net(fx,'2'));
+  const joy=addComp('joystick',280,0,{jx:100,jy:0,press:true});
+  addWire(bat,'+',joy,'5V');addWire(bat,'−',joy,'GND');
+  const A=analyze(),vx=A.pv(A.net(joy,'VRX')),vy=A.pv(A.net(joy,'VRY')),sw=A.pv(A.net(joy,'SW'));
+  return[rOk&&f1<f0&&vx>4.5&&vy<0.5&&sw<0.5,`rot=${rOk} flex=${f0?.toFixed(2)}→${f1?.toFixed(2)}V joy=(${vx?.toFixed(1)},${vy?.toFixed(1)},sw=${sw?.toFixed(1)})`];
+}));
+T('Unique Parts','A4988 stepper driver advances coil phases on STEP','STEP pulse rotates coil phase sequence',()=>tmp(()=>{
+  seqState={};
+  const bat=addComp('dc_supply',0,0,{volts:12}),drv=addComp('a4988',140,0),sw=addComp('sw',60,80,{on:false});
+  addWire(bat,'+',drv,'VMOT');addWire(bat,'+',drv,'VDD');addWire(bat,'−',drv,'GND1');addWire(bat,'−',drv,'GND2');
+  addWire(bat,'+',sw,'1');addWire(sw,'2',drv,'STEP');addWire(bat,'+',drv,'DIR');
+  const p0=['1A','1B','2A','2B'].map(p=>analyze().pv(analyze().net(drv,p))>5?1:0).join('');
+  ST.comps.find(c=>c.id===sw).props.on=true;stepDynamic(0.05);
+  const p1=['1A','1B','2A','2B'].map(p=>analyze().pv(analyze().net(drv,p))>5?1:0).join('');
+  return[p0!==p1,`phase ${p0}→${p1}`];
+}));
+T('Unique Parts','IR Receiver reacts to IR Remote stimulus','IR Remote pulls VS1838B OUT LOW',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5}),ir=addComp('ir_rx',140,0),rm=addComp('stim_ir_remote',180,0);
+  addWire(bat,'+',ir,'VCC');addWire(bat,'−',ir,'GND');
+  const near=analyze().pv(analyze().net(ir,'OUT'));
+  ST.comps.find(c=>c.id===rm).x=900;
+  const far=analyze().pv(analyze().net(ir,'OUT'));
+  return[near<0.5&&far>4.0,`near=${near?.toFixed(2)}V far=${far?.toFixed(2)}V`];
+}));
+T('Unique Parts','WS2812B NeoPixel & LED Strip light up','Both report active compState when powered 5V',()=>tmp(()=>{
+  const bat=addComp('bat',0,0,{volts:5}),px=addComp('ws2812b',140,0),st=addComp('led_strip',140,90);
+  addWire(bat,'+',px,'VDD');addWire(bat,'−',px,'GND');
+  addWire(bat,'+',st,'5V');addWire(bat,'−',st,'GND');
+  const A=analyze();
+  return[!!A.compState[px]?.on&&!!A.compState[st]?.on,'Both NeoPixel & Strip active'];
+}));
+T('Storage','Recently Added MRU list deduplicates, caps at 12 & persists','Most recent first, unique entries, saved in localStorage',()=>{
+  const prev=[...recentTypes];
+  try{
+    recentTypes=[];
+    ['res_220','led_red','cap_2200','res_220','sw','bat','uno','nano','ne555','lm358','zener','inductor','seg7','cd4017'].forEach(t=>recordRecent(t));
+    const saved=JSON.parse(localStorage.getItem(LS_RECENT)||'[]');
+    const ok=recentTypes.length===12&&recentTypes[0]==='cd4017'&&recentTypes.filter(x=>x==='res_220').length===1&&saved[0]==='cd4017';
+    return[ok,`len=${recentTypes.length}, head=${recentTypes[0]}, saved=${saved.length}`];
+  }finally{recentTypes=prev;saveRecent();if($('#llist'))drawLib()}
+});
+window.TRICARD_QA={runTests,TESTS,REG,getState:()=>ST,demoBuild,openTests,beautifyCircuit,getComponentHint,holeSnap,detachFromBB,addWire,addComp,insertNailPoint,scaleWireSlack,flipWireBend,analyze,stepDynamic,getCapState:()=>capState,getIndState:()=>indState,getSeqState:()=>seqState,recordRecent,getRecentTypes,clearRecent};
 
 /* ==========================================================================
    DASHBOARD OVERLOAD REACTOR (Runs only while Dashboard is visible!)
@@ -4296,10 +5381,163 @@ function initReactor(){
 }
 
 /* ==========================================================================
+   MOBILE AUTO-FULLSCREEN, BOTTOM SHEETS & TOUCH PINCH-ZOOM (Zero PC impact!)
+   ========================================================================== */
+function isMobileView(){return typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches}
+function isMobileDevice(){
+  return isMobileView()||/Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test((typeof navigator!=='undefined'&&navigator.userAgent)||'');
+}
+function isFullscreen(){return!!(document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement)}
+function enterFullscreen(){
+  const el=document.documentElement;
+  const fn=el&&(el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen);
+  if(!fn||isFullscreen())return Promise.resolve(isFullscreen());
+  try{
+    const res=fn.call(el,{navigationUI:'hide'});
+    return res&&typeof res.then==='function'?res.then(()=>true).catch(()=>false):Promise.resolve(true);
+  }catch(_){return Promise.resolve(false)}
+}
+function exitFullscreen(){
+  const fn=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
+  if(!fn||!isFullscreen())return Promise.resolve();
+  try{const res=fn.call(document);return res&&typeof res.then==='function'?res.catch(()=>{}):Promise.resolve()}catch(_){return Promise.resolve()}
+}
+function toggleFullscreen(){
+  if(isFullscreen())exitFullscreen();
+  else enterFullscreen().then(ok=>{if(!ok&&isMobileDevice())toast('Fullscreen requires browser support or Add to Home Screen')});
+}
+function syncMobFsUI(){
+  const fs=isFullscreen();
+  if($('#mobNavFs'))$('#mobNavFs').innerHTML=fs?'<span class="mi">🗗</span><span>Exit</span>':'<span class="mi">⛶</span><span>Full</span>';
+  if($('#mobFsMore'))$('#mobFsMore').textContent=fs?'🗗 Exit':'⛶ Full';
+  if($('#mobFsDash'))$('#mobFsDash').textContent=fs?'🗗':'⛶';
+  const h=$('#mobFsHint');if(h&&fs)h.remove();
+}
+function closeMobSheets(){
+  ['#lib','#side','#bot'].forEach(s=>{const el=$(s);if(el)el.classList.remove('mob-open')});
+  if($('#mobBg'))$('#mobBg').classList.remove('show');
+  ['#mobNavParts','#mobNavInsp','#mobNavBot'].forEach(s=>{const el=$(s);if(el)el.classList.remove('on')});
+}
+function toggleMobSheet(which){
+  const map={lib:['#lib','#mobNavParts'],side:['#side','#mobNavInsp'],bot:['#bot','#mobNavBot']};
+  const pair=map[which];if(!pair)return;
+  const el=$(pair[0]),btn=$(pair[1]);
+  const willOpen=el&&!el.classList.contains('mob-open');
+  closeMobSheets();
+  if(willOpen&&el){
+    el.classList.add('mob-open');
+    if(btn)btn.classList.add('on');
+    if($('#mobBg'))$('#mobBg').classList.add('show');
+    if(which==='side'&&cm)setTimeout(()=>cm.refresh(),60);
+    if(which==='bot')$('#bot').classList.remove('c');
+  }
+}
+function initMobileUX(){
+  const syncBody=()=>{if(document.body)document.body.classList.toggle('is-mobile',isMobileDevice())};
+  syncBody();
+  // Wire mobile bottom nav, sheet close buttons & quick menu items
+  if($('#mobNavParts'))$('#mobNavParts').onclick=()=>toggleMobSheet('lib');
+  if($('#mobNavInsp'))$('#mobNavInsp').onclick=()=>toggleMobSheet('side');
+  if($('#mobNavBot'))$('#mobNavBot').onclick=()=>toggleMobSheet('bot');
+  if($('#mobNavFs'))$('#mobNavFs').onclick=toggleFullscreen;
+  if($('#mobFsDash'))$('#mobFsDash').onclick=toggleFullscreen;
+  if($('#mobFsMore'))$('#mobFsMore').onclick=()=>{toggleFullscreen();if($('#more'))$('#more').open=false};
+  if($('#mobRun'))$('#mobRun').onclick=()=>running?stopSim():startSim();
+  if($('#mobBg'))$('#mobBg').onclick=closeMobSheets;
+  if($('#mobLibClose'))$('#mobLibClose').onclick=closeMobSheets;
+  if($('#mobSideClose'))$('#mobSideClose').onclick=closeMobSheets;
+  if($('#mobBotClose'))$('#mobBotClose').onclick=closeMobSheets;
+  if($('#mobBeautify'))$('#mobBeautify').onclick=()=>{beautifyCircuit();if($('#more'))$('#more').open=false};
+  if($('#mobHint'))$('#mobHint').onclick=()=>{if($('#hintBtn'))$('#hintBtn').click();if($('#more'))$('#more').open=false};
+  if($('#mobPhoto'))$('#mobPhoto').onclick=()=>{if($('#photoBtn'))$('#photoBtn').click();$('#mobPhoto').textContent=showPhotos?'Photos: On':'Photos: Off'};
+  if($('#mobSound'))$('#mobSound').onclick=()=>{if($('#soundBtn'))$('#soundBtn').click();$('#mobSound').textContent=soundOn?'Sound: On':'🔇 Muted'};
+  document.addEventListener('fullscreenchange',()=>{syncMobFsUI();if(isMobileView()&&!$('#ed').classList.contains('hide'))setTimeout(fitView,120)});
+  document.addEventListener('webkitfullscreenchange',()=>{syncMobFsUI();if(isMobileView()&&!$('#ed').classList.contains('hide'))setTimeout(fitView,120)});
+  window.addEventListener('orientationchange',()=>{if(isMobileView()&&!$('#ed').classList.contains('hide'))setTimeout(fitView,200)});
+  window.addEventListener('resize',()=>{syncBody();if(!isMobileView())closeMobSheets()});
+  syncMobFsUI();
+
+  // Touch-to-mouse bridge + 2-finger pinch-to-zoom/pan on #ws (mobile only; zero PC impact!)
+  const ws=$('#ws');
+  if(ws&&typeof ws.addEventListener==='function'){
+    let pinch=null,touchActive=false;
+    const synth=(target,type,cx,cy)=>{
+      try{
+        target.dispatchEvent(new MouseEvent(type,{bubbles:true,cancelable:true,clientX:cx,clientY:cy,button:0,buttons:type==='mouseup'?0:1}));
+      }catch(_){}
+    };
+    ws.addEventListener('touchstart',e=>{
+      if(e.touches.length===2){
+        if(touchActive){synth(window,'mouseup',0,0);touchActive=false}
+        const [a,b]=[e.touches[0],e.touches[1]];
+        pinch={dist:Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)||1,cx:(a.clientX+b.clientX)/2,cy:(a.clientY+b.clientY)/2,k:view.k,vx:view.x,vy:view.y};
+        e.preventDefault();return;
+      }
+      if(e.touches.length===1){
+        const t=e.touches[0];touchActive=true;pinch=null;
+        synth(e.target,'mousedown',t.clientX,t.clientY);
+        e.preventDefault();
+      }
+    },{passive:false});
+    ws.addEventListener('touchmove',e=>{
+      if(e.touches.length===2&&pinch){
+        const [a,b]=[e.touches[0],e.touches[1]];
+        const dist=Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)||1;
+        const cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2;
+        const r=ws.getBoundingClientRect();
+        const nk=clamp(pinch.k*(dist/pinch.dist),0.2,4.5);
+        const wx=(pinch.cx-r.left-pinch.vx)/pinch.k,wy=(pinch.cy-r.top-pinch.vy)/pinch.k;
+        view.k=nk;view.x=cx-r.left-wx*nk;view.y=cy-r.top-wy*nk;
+        applyView();e.preventDefault();return;
+      }
+      if(e.touches.length===1&&touchActive){
+        const t=e.touches[0];
+        synth(window,'mousemove',t.clientX,t.clientY);
+        e.preventDefault();
+      }
+    },{passive:false});
+    ws.addEventListener('touchend',e=>{
+      if(e.touches.length<2)pinch=null;
+      if(e.touches.length===0&&touchActive){
+        touchActive=false;
+        const t=e.changedTouches&&e.changedTouches[0];
+        synth(window,'mouseup',t?t.clientX:0,t?t.clientY:0);
+      }
+    });
+    ws.addEventListener('touchcancel',()=>{pinch=null;if(touchActive){touchActive=false;synth(window,'mouseup',0,0)}});
+  }
+
+  // Automatic fullscreen on mobile! Tries immediately on load, and falls back to first tap if browser blocks load-time fullscreen
+  if(isMobileDevice()){
+    enterFullscreen().then(ok=>{
+      syncMobFsUI();
+      if(!ok&&!isFullscreen()&&document.createElement){
+        const hint=document.createElement('button');
+        hint.id='mobFsHint';
+        hint.type='button';
+        hint.textContent='⛶ Tap anywhere for fullscreen';
+        const fire=()=>{
+          if(hint.parentNode)hint.remove();
+          document.removeEventListener('pointerdown',fire,true);
+          document.removeEventListener('touchstart',fire,true);
+          if(isMobileDevice()&&!isFullscreen())enterFullscreen().then(syncMobFsUI);
+        };
+        hint.onclick=fire;
+        document.body.append(hint);
+        document.addEventListener('pointerdown',fire,true);
+        document.addEventListener('touchstart',fire,true);
+        setTimeout(()=>{if(hint.parentNode)hint.remove()},6000);
+      }
+    });
+  }
+}
+
+/* ==========================================================================
    BOOT
    ========================================================================== */
 setTheme(localStorage.getItem('tricard.theme')||'light');
 initReactor();
+initMobileUX();
 drawLib();drawDash();
 if(!Object.keys(store()).length)newProject('Arduino LED + White Breadboard',demoBuild,SAMPLES.Blink);
 setTimeout(()=>{const l=$('#loader');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),360)}},420);
