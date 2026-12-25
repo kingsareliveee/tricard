@@ -1432,3 +1432,5 @@ button:disabled {
   .ide-right { width: 220px; }
   .ide-top-center { display: none; }
 }
+
+#nl-badge-frame { display: none !important; }
