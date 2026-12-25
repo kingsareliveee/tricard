@@ -5,6 +5,9 @@ import {
   Code2,
   Cpu,
   Layers,
+  Linkedin,
+  Mail,
+  MessageSquare,
   Play,
   Radio,
   SlidersHorizontal,
@@ -455,21 +458,62 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
 
       {/* ==================== FOOTER ==================== */}
       <footer className="home-footer">
-        <div className="home-footer-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span className="brand-mark" style={{ fontSize: 16 }}>
+        <div className="home-footer-grid">
+          <div className="footer-brand-col">
+            <span className="brand-mark" style={{ fontSize: 18 }}>
               <span className="brand-tri">tri</span>
               <span className="brand-colon">:</span>
               <span>card</span>
             </span>
-            <span>TRICARD V4 — 3D Electronics & Robotics Simulation Platform</span>
+            <span className="pill-tag accent" style={{ width: 'fit-content' }}>
+              Zero raster component photos
+            </span>
           </div>
-          <div style={{ display: 'flex', gap: 18 }}>
-            <button onClick={() => onOpenSimulator(create555CounterTemplate(), '3d')} style={{ color: 'var(--accent)' }}>
-              Launch Simulator <Play size={10} style={{ display: 'inline', verticalAlign: 'middle' }} />
+
+          <div className="footer-col">
+            <div className="footer-col-title">Platform</div>
+            <button onClick={() => scrollTo('live-demo')}>Live Demo</button>
+            <button onClick={() => scrollTo('templates')}>Circuit Templates</button>
+            <button onClick={() => scrollTo('categories')}>Hardware Library</button>
+            <button onClick={() => scrollTo('features')}>Features</button>
+            <button className="footer-launch-link" onClick={() => onOpenSimulator(create555CounterTemplate(), '3d')}>
+              Launch Simulator <Play size={10} />
             </button>
-            <span className="mono">Zero raster component photos</span>
           </div>
+
+          <div className="footer-col">
+            <div className="footer-col-title">Connect & Reviews</div>
+            <a
+              className="footer-action-btn"
+              href="https://www.linkedin.com/in/anuj-tripathi-7524913a5/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Linkedin size={14} color="#B78AFF" />
+              <span>LinkedIn — Anuj Tripathi</span>
+              <ArrowUpRight size={13} className="footer-arrow" />
+            </a>
+            <a
+              className="footer-action-btn"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=anujtripathi8155@gmail.com&su=TRICARD%20V4%20Review%20%26%20Feedback"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageSquare size={14} color="#34D399" />
+              <span>Send Review via Gmail</span>
+              <ArrowUpRight size={13} className="footer-arrow" />
+            </a>
+            <a className="footer-email-link mono" href="mailto:anujtripathi8155@gmail.com">
+              <Mail size={12} /> anujtripathi8155@gmail.com
+            </a>
+          </div>
+        </div>
+
+        <div className="home-footer-bottom">
+          <div>
+            Made by <span className="footer-author">Anuj Tripathi</span>
+          </div>
+          <div className="mono">© 2026 TRICARD V4 · Built for electronics makers</div>
         </div>
       </footer>
     </div>
