@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CircuitComponent, PITCH_3D, SimCompReading } from '../types/circuit';
+import { COMP_MAP } from '../data/components';
 import {
   BREADBOARD_ROW_Y,
   getBreadboardCols,
@@ -168,10 +169,10 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
   };
 
   // ==================== BREADBOARDS ====================
-  if (comp.type === 'breadboard_400' || comp.type === 'breadboard_830') {
+  if (comp.type.startsWith('breadboard_')) {
     const cols = getBreadboardCols(comp.type);
     const bodyW = (cols + 3) * P;
-    const bodyD = 20 * P;
+    const bodyD = comp.type === 'breadboard_170' ? 18 * P : 20 * P;
     const bodyH = 0.28;
     const bodyHex = String(comp.props.color ?? '#f2f0ea');
 
@@ -801,11 +802,113 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
     return { group };
   }
 
-  // Fallback generic module
-  const box = new THREE.Mesh(new THREE.BoxGeometry(2 * P, 0.26, 2 * P), new THREE.MeshStandardMaterial({ color: 0x33384a, roughness: 0.5 }));
-  box.position.set(1 * P, 0.13, 1 * P);
-  box.castShadow = true;
-  group.add(box);
+  // ==================== EXTENDED REALISTIC 3D HARDWARE (ALL 186 PARTS) ====================
+  const def = COMP_MAP[comp.type];
+  const wU = Math.max(2, def?.width ?? 3);
+  const hU = Math.max(2, def?.height ?? 3);
+  const bw = wU * P;
+  const bd = hU * P;
+
+  // Color & style per hardware family
+  let bodyCol = 0x252a38;
+  let bodyH = 0.22;
+  let accentCol = 0xb78aff;
+  let isBoard = false;
+  let isDisplay = false;
+
+  if (def?.category === 'Microcontrollers') {
+    isBoard = true;
+    bodyH = 0.14;
+    if (comp.type.startsWith('rpi')) { bodyCol = 0x15803d; accentCol = 0xf8fafc; }
+    else if (comp.type.startsWith('stm32') || comp.type.startsWith('pico')) { bodyCol = 0x1e3a8a; accentCol = 0x93c5fd; }
+    else if (comp.type.startsWith('esp') || comp.type === 'd1mini') { bodyCol = 0x181a24; accentCol = 0xd4d7de; }
+    else if (comp.type === 'microbit') { bodyCol = 0x1c1d24; accentCol = 0xef4444; }
+    else { bodyCol = 0x0e6b74; accentCol = 0x5eead4; } // Arduino family teal
+  } else if (def?.category === 'Displays') {
+    isDisplay = true;
+    bodyCol = comp.type === 'lcd1602' ? 0x166534 : 0x161922;
+    bodyH = 0.24;
+    accentCol = comp.type === 'oled_1306' ? 0x38bdf8 : comp.type === 'matrix8x8' || comp.type === 'seg7_4' ? 0xef4444 : 0x4ade80;
+  } else if (def?.category === 'Drivers') {
+    bodyCol = comp.type === 'l298n' ? 0x991b1b : 0x1d4ed8;
+    bodyH = 0.28;
+  } else if (def?.category === 'Sensor') {
+    bodyCol = 0x1e3a8a;
+    bodyH = 0.22;
+  } else if (def?.category === 'Power') {
+    bodyCol = 0x262934;
+    bodyH = 0.34;
+  } else if (comp.type === 'relay') {
+    bodyCol = 0x1d4ed8;
+    bodyH = 0.56;
+  } else if (def?.category === 'Electromechanical') {
+    bodyCol = comp.type === 'tt_motor' ? 0xeab308 : 0x3f4454;
+    bodyH = 0.42;
+  } else if (def?.category === 'Logic ICs' || def?.category === 'Analog ICs') {
+    bodyCol = 0x1b1d24;
+    bodyH = 0.24;
+  } else if (def?.category === 'Stimuli') {
+    bodyCol = 0x312e81;
+    bodyH = 0.3;
+  } else if (def?.category === 'Measurement') {
+    bodyCol = 0x1f2937;
+    bodyH = 0.34;
+  } else if (def?.category === 'Mechanical') {
+    bodyCol = 0x374151;
+    bodyH = 0.18;
+  }
+
+  const baseMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(bw, bodyH, bd),
+    new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.42, metalness: isBoard ? 0.14 : 0.2 })
+  );
+  baseMesh.position.set(bw / 2, bodyH / 2 + 0.04, bd / 2);
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  group.add(baseMesh);
+
+  // Add realistic sub-details per family
+  if (isBoard) {
+    const usb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.26, 0.42), metalMat);
+    usb.position.set(0.18, bodyH + 0.14, bd * 0.32);
+    const mcu = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.0, bw * 0.45), 0.1, Math.min(0.8, bd * 0.35)), darkPlasticMat);
+    mcu.position.set(bw * 0.56, bodyH + 0.09, bd * 0.55);
+    const pwrLed = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.6 }));
+    pwrLed.position.set(bw * 0.24, bodyH + 0.08, bd * 0.78);
+    group.add(usb, mcu, pwrLed);
+  } else if (isDisplay) {
+    const scr = new THREE.Mesh(
+      new THREE.PlaneGeometry(bw * 0.84, bd * 0.66),
+      new THREE.MeshStandardMaterial({ color: accentCol, emissive: accentCol, emissiveIntensity: 0.65, roughness: 0.2 })
+    );
+    scr.rotation.x = -Math.PI / 2;
+    scr.position.set(bw / 2, bodyH + 0.048, bd * 0.46);
+    group.add(scr);
+  } else if (comp.type === 'relay') {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.86, 0.04, bd * 0.86), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3 }));
+    cap.position.set(bw / 2, bodyH + 0.055, bd / 2);
+    group.add(cap);
+  }
+
+  // Crisp silkscreen top label on EVERY component (lifted above MCU chip / display glass so never occluded)
+  const lblTxt = def?.shortName ?? comp.type.toUpperCase();
+  const lblY = isBoard ? bodyH + 0.16 : isDisplay ? bodyH + 0.056 : bodyH + 0.062;
+  const lblMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(Math.max(0.45, bw * 0.8), Math.max(0.22, bd * 0.42)),
+    new THREE.MeshBasicMaterial({
+      map: makeLabelTexture(lblTxt, { w: 256, h: 96, bg: 'transparent', fg: isDisplay ? '#08090D' : '#f8fafc', font: '700 44px "JetBrains Mono", monospace' }),
+      transparent: true,
+    })
+  );
+  lblMesh.rotation.x = -Math.PI / 2;
+  lblMesh.position.set(isBoard ? bw * 0.56 : bw / 2, lblY, isBoard ? bd * 0.55 : bd / 2);
+  group.add(lblMesh);
+
+  // Add real metallic pin legs matching the component definition!
+  for (const p of (def?.pins ?? [])) {
+    group.add(createPinLeg(p.dx, p.dy, 0.16));
+  }
+
   setMeta(group);
   return { group };
 }

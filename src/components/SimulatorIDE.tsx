@@ -222,12 +222,18 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
   const handleAddComponent = (type: string) => {
     const def = COMP_MAP[type];
     if (!def) return;
+    // Smart non-overlapping placement: place large boards/displays beside the breadboard,
+    // small parts onto free open workspace coords instead of colliding with NE555/74LS161!
+    const isLarge = def.width >= 6 || def.height >= 6 || def.category === 'Microcontrollers' || def.category === 'Displays';
+    const count = project.components.length;
+    const spawnX = isLarge ? Math.round(35 + (count % 3) * 6) : Math.round(6 + ((count * 3) % 20));
+    const spawnY = isLarge ? Math.round(4 + (count % 2) * 8) : Math.round(-4 + (count % 2) * 30);
     const newComp: CircuitComponent = {
       id: uid(type.split('_')[0]),
       type,
       label: def.name,
-      x: Math.round(10 + Math.random() * 6),
-      y: Math.round(9 + Math.random() * 4),
+      x: spawnX,
+      y: spawnY,
       rotation: 0,
       props: { ...def.defaultProps },
     };
@@ -628,7 +634,7 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
           ) : (
             <>
               <div className="left-header">
-                <h2>Components</h2>
+                <h2>Components <span className="mono" style={{ fontSize: 10.5, color: 'var(--accent)', fontWeight: 500, marginLeft: 4 }}>{COMPONENTS.length}</span></h2>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <button
                     className={`vp-tool-btn ${toolMode === 'annotate' ? 'active' : ''}`}

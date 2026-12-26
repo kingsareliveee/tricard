@@ -166,7 +166,7 @@ button:disabled {
   transition: color 0.15s;
 }
 .btn-text-subtle:hover { color: var(--text); }
-
+a
 .btn-white-pill {
   background: #F5F5F7;
   color: #08090D;
@@ -888,12 +888,25 @@ button:disabled {
 }
 
 .cat-pills {
-  padding: 0 10px 10px;
+  padding: 0 10px 8px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 5px;
   border-bottom: 1px solid var(--border);
   flex: none;
+  scrollbar-width: thin;
+  scrollbar-color: #2A2D39 transparent;
+}
+.cat-pills::-webkit-scrollbar {
+  height: 4px;
+}
+.cat-pills::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cat-pills::-webkit-scrollbar-thumb {
+  background: #2A2D39;
+  border-radius: 999px;
 }
 .cat-pill {
   font-size: 10.5px;
@@ -902,6 +915,8 @@ button:disabled {
   border: 1px solid var(--border);
   background: transparent;
   color: var(--muted);
+  white-space: nowrap;
+  flex: none;
   transition: all 0.12s;
 }
 .cat-pill:hover {

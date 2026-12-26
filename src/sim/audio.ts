@@ -39,8 +39,9 @@ class SoundEngine {
     }
 
     const activeIds = new Set<string>();
+    const soundTypes = new Set(['buzzer', 'buzzer_pass', 'speaker_8ohm', 'siren_alarm']);
     for (const c of components) {
-      if (c.type !== 'buzzer') continue;
+      if (!soundTypes.has(c.type)) continue;
       const r = snap.components[c.id];
       const vd = Math.abs(r?.voltageDrop ?? 0);
       if (r?.active && vd > 2.0) {

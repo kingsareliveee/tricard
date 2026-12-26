@@ -1,4 +1,5 @@
 import { ComponentCategory, ComponentDef } from '../types/circuit';
+import { EXTENDED_COMPONENTS } from './extendedComponents';
 
 export const CATEGORIES: ('All' | ComponentCategory)[] = [
   'All',
@@ -15,7 +16,10 @@ export const CATEGORIES: ('All' | ComponentCategory)[] = [
   'Outputs',
   'Inputs',
   'Sensor',
+  'Stimuli',
   'Robotics',
+  'Mechanical',
+  'Measurement',
 ];
 
 export const COMPONENTS: ComponentDef[] = [
@@ -964,8 +968,8 @@ export const COMPONENTS: ComponentDef[] = [
     type: 'chassis_wheel',
     name: 'Robot Wheel',
     shortName: 'WHEEL',
-    category: 'Robotics',
-    description: '65 mm robotics gearmotor wheel assembly (visual)',
+    category: 'Mechanical',
+    description: 'Configurable wheel (Std, TT, Rubber, Plastic, Omni, Mecanum, Caster)',
     icon: 'wheel',
     simSupport: 'visual',
     width: 4,
@@ -974,13 +978,26 @@ export const COMPONENTS: ComponentDef[] = [
       { id: 'a', label: '+', dx: 0, dy: 2, role: 'passive' },
       { id: 'b', label: '-', dx: 3, dy: 2, role: 'passive' },
     ],
-    defaultProps: {},
-    propsSchema: [],
+    defaultProps: { style: 'tt' },
+    propsSchema: [
+      {
+        key: 'style', label: 'Wheel Style', type: 'select', options: [
+          { label: 'Standard 65mm', value: 'std' },
+          { label: 'Yellow TT Wheel', value: 'tt' },
+          { label: 'Rubber Grip', value: 'rubber' },
+          { label: 'Molded Plastic', value: 'plastic' },
+          { label: 'Omni Wheel', value: 'omni' },
+          { label: 'Mecanum Roller', value: 'mecanum' },
+          { label: 'Caster Ball', value: 'caster' },
+        ],
+      },
+    ],
     datasheet: {
-      summary: 'Mechanical wheel & hub visual model for robotics chassis mockups.',
+      summary: 'Consolidated mechanical wheel & hub model covering wheel_std, wheel_tt, wheel_rubber, wheel_plastic, wheel_omni, wheel_mecanum & wheel_caster.',
       specs: [{ label: 'Diameter', value: '65 mm' }, { label: 'Status', value: 'Visual / mechanical' }],
     },
   },
+  ...EXTENDED_COMPONENTS,
 ];
 
 export const COMP_MAP: Record<string, ComponentDef> = Object.fromEntries(

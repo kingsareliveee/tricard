@@ -121,7 +121,7 @@ export function solveCircuitStep(
   const pinKey = (compId: string, pinId: string) => `${compId}:${pinId}`;
 
   // 1. Pre-register breadboard internal strips
-  const breadboards = components.filter((c) => c.type === 'breadboard_400' || c.type === 'breadboard_830');
+  const breadboards = components.filter((c) => c.type.startsWith('breadboard_'));
   for (const bb of breadboards) {
     const holes = getCachedBreadboardHoles(bb.type);
     for (const h of holes) {
@@ -133,7 +133,7 @@ export function solveCircuitStep(
   // 2. Register component pins + snap-connect onto breadboard holes!
   //    Note: wire 'junction' nodes live on top of routed wires and must NOT accidentally short to breadboard strips beneath them.
   for (const c of components) {
-    if (c.type === 'breadboard_400' || c.type === 'breadboard_830') continue;
+    if (c.type.startsWith('breadboard_')) continue;
     const def = COMP_MAP[c.type];
     if (!def) continue;
     for (const p of def.pins) {
@@ -158,15 +158,19 @@ export function solveCircuitStep(
     uf.union(pinKey(w.from.compId, w.from.pinId), pinKey(w.to.compId, w.to.pinId));
   }
 
-  // 4. Identify ground net
+  // 4. Identify ground net (prefer explicit gnd, PSU, battery, any dev board GND, clock/sig, or NE555 p1)
   let groundRoot = '';
   const findGnd = (compId: string, pId: string) => {
     if (!groundRoot) groundRoot = uf.find(pinKey(compId, pId));
   };
   for (const c of components) if (c.type === 'gnd') findGnd(c.id, 'gnd');
   for (const c of components) if (c.type === 'bench_psu') findGnd(c.id, 'neg');
-  for (const c of components) if (c.type === 'battery_pack' || c.type === 'battery_9v' || c.type === 'coin_cell') findGnd(c.id, 'neg');
-  for (const c of components) if (c.type === 'arduino_uno') findGnd(c.id, 'GND');
+  for (const c of components) if (['battery_pack', 'battery_9v', 'coin_cell', 'bat_18650', 'bat_lipo', 'usb_psu', 'solar'].includes(c.type)) findGnd(c.id, 'neg');
+  for (const c of components) {
+    if (['arduino_uno', 'esp32', 'unor4', 'mega', 'nano', 'leonardo', 'micro', 'promini', 'due', 'esp32_s3', 'esp32_c3', 'esp8266', 'd1mini', 'pico', 'rpi4', 'stm32', 'teensy', 'microbit'].includes(c.type)) {
+      findGnd(c.id, 'GND');
+    }
+  }
   for (const c of components) if (c.type === 'clock_gen' || c.type === 'signal_gen') findGnd(c.id, 'gnd');
   for (const c of components) if (c.type === 'ne555') findGnd(c.id, 'p1');
 
@@ -498,6 +502,209 @@ export function solveCircuitStep(
           }
           break;
         }
+        // ==================== EXTENDED SIMULATED COMPONENTS ====================
+        case 'bat_18650':
+        case 'bat_lipo':
+        case 'usb_psu': {
+          const v = Number(c.props.voltage ?? 5.0);
+          const r = Number(c.props.resistance ?? 0.15);
+          stampV(G, I, getNode(c.id, 'pos'), getNode(c.id, 'neg'), v, r);
+          break;
+        }
+        case 'solar': {
+          const maxV = Number(c.props.maxVoltage ?? 6.0);
+          const factor = Math.min(1, Math.pow(lux / 600, 0.5));
+          stampV(G, I, getNode(c.id, 'pos'), getNode(c.id, 'neg'), maxV * factor, 2.0);
+          break;
+        }
+        case 'lm317':
+        case 'lm2596':
+        case 'dcdc_boost': {
+          const nIn = getNode(c.id, 'in');
+          const nRef = getNode(c.id, c.type === 'lm317' ? 'adj' : 'gnd');
+          const nOut = getNode(c.id, 'out');
+          const vin = curV(nIn) - curV(nRef);
+          const vout = vin > 1.5 ? Number(c.props.vout ?? 5.0) : 0;
+          stampV(G, I, nOut, nRef, Math.max(0, vout), 0.5);
+          stampR(G, nIn, nRef, 2000);
+          break;
+        }
+        case 'ptc': {
+          stampR(G, getNode(c.id, 'a'), getNode(c.id, 'b'), Number(c.props.resistance ?? 0.8));
+          break;
+        }
+        case 'inductor': {
+          stampR(G, getNode(c.id, 'a'), getNode(c.id, 'b'), Number(c.props.dcr ?? 2.5));
+          break;
+        }
+        case 'cap_tant':
+        case 'cap_film':
+        case 'supercap': {
+          const pA = c.type === 'cap_film' ? 'a' : 'pos';
+          const pB = c.type === 'cap_film' ? 'b' : 'neg';
+          const nA = getNode(c.id, pA);
+          const nB = getNode(c.id, pB);
+          const capF = Math.max(1e-10, Number(c.props.capacitance ?? 10) * 1e-6);
+          const gEq = capF / safeDt;
+          const vPrev = sim.capVoltages[c.id] ?? 0;
+          if (nA >= 0) G[nA][nA] += gEq;
+          if (nB >= 0) G[nB][nB] += gEq;
+          if (nA >= 0 && nB >= 0) { G[nA][nB] -= gEq; G[nB][nA] -= gEq; }
+          stampI(I, nB, nA, gEq * vPrev);
+          break;
+        }
+        case 'schottky':
+        case 'zener': {
+          const nA = getNode(c.id, 'a');
+          const nK = getNode(c.id, 'k');
+          const vf = Number(c.props.vf ?? (c.type === 'schottky' ? 0.32 : 0.7));
+          const vz = Number(c.props.vz ?? 5.1);
+          const vd = curV(nA) - curV(nK);
+          if (vd >= vf - 0.02) {
+            stampR(G, nA, nK, 5);
+            stampI(I, nK, nA, vf / 5);
+          } else if (c.type === 'zener' && vd <= -vz) {
+            stampR(G, nA, nK, 6);
+            stampI(I, nA, nK, vz / 6);
+          } else {
+            stampR(G, nA, nK, 1e7);
+          }
+          break;
+        }
+        case 'photodiode': {
+          stampR(G, getNode(c.id, 'a'), getNode(c.id, 'k'), ldrR * 0.8);
+          break;
+        }
+        case 'fsr': {
+          const force = Math.max(1, Number(c.props.force ?? 20));
+          stampR(G, getNode(c.id, 'a'), getNode(c.id, 'b'), Math.max(100, 100000 / (force * 0.6)));
+          break;
+        }
+        case 'pnp': {
+          const nE = getNode(c.id, 'e'), nB = getNode(c.id, 'b'), nC = getNode(c.id, 'c');
+          const veb = curV(nE) - curV(nB);
+          stampR(G, nE, nB, veb > 0.6 ? 500 : 1e6);
+          stampR(G, nE, nC, veb > 0.65 ? 10 : 1e7);
+          break;
+        }
+        case 'pmos': {
+          const nG = getNode(c.id, 'g'), nD = getNode(c.id, 'd'), nS = getNode(c.id, 's');
+          const vsg = curV(nS) - curV(nG);
+          stampR(G, nS, nD, vsg > Math.abs(Number(c.props.vth ?? -2.0)) ? 0.15 : 1e7);
+          break;
+        }
+        case 'darlington': {
+          const nB = getNode(c.id, 'b'), nC = getNode(c.id, 'c'), nE = getNode(c.id, 'e');
+          const vbe = curV(nB) - curV(nE);
+          stampR(G, nB, nE, vbe > 1.1 ? 800 : 1e6);
+          stampR(G, nC, nE, vbe > 1.2 ? 3 : 1e7);
+          break;
+        }
+        case 'igbt': {
+          const nG = getNode(c.id, 'g'), nC = getNode(c.id, 'c'), nE = getNode(c.id, 'e');
+          stampR(G, nC, nE, curV(nG) - curV(nE) > Number(c.props.vth ?? 3.0) ? 0.25 : 1e7);
+          break;
+        }
+        case 'lm393': {
+          const nGnd = getNode(c.id, 'p4'), nVcc = getNode(c.id, 'p8');
+          const vcc = curV(nVcc) - curV(nGnd);
+          if (vcc > 2) {
+            const vp = curV(getNode(c.id, 'p3')) - curV(nGnd);
+            const vn = curV(getNode(c.id, 'p2')) - curV(nGnd);
+            stampV(G, I, getNode(c.id, 'p1'), nGnd, vp >= vn ? vcc : 0.08, 40);
+          }
+          break;
+        }
+        case '74hc02':
+        case '74hc08':
+        case '74hc32':
+        case '74hc86':
+        case '74hc14': {
+          const nGnd = getNode(c.id, 'gnd');
+          const vcc = curV(getNode(c.id, 'vcc')) - curV(nGnd);
+          if (vcc > 2) {
+            const a = curV(getNode(c.id, 'a')) - curV(nGnd) > vcc * 0.5;
+            const b = curV(getNode(c.id, 'b')) - curV(nGnd) > vcc * 0.5;
+            let hi = false;
+            if (c.type === '74hc02') hi = !(a || b);
+            else if (c.type === '74hc08') hi = a && b;
+            else if (c.type === '74hc32') hi = a || b;
+            else if (c.type === '74hc86') hi = a !== b;
+            else hi = !a;
+            stampV(G, I, getNode(c.id, 'y'), nGnd, hi ? vcc : 0.05, 40);
+          }
+          break;
+        }
+        case 'dip_sw':
+        case 'limit_sw': {
+          const closed = Boolean(c.props.closed);
+          stampR(G, getNode(c.id, 'a'), getNode(c.id, 'b'), closed ? 0.05 : 1e8);
+          if (c.type === 'dip_sw') stampR(G, getNode(c.id, 'c'), getNode(c.id, 'd'), closed ? 0.05 : 1e8);
+          break;
+        }
+        case 'relay': {
+          const n1 = getNode(c.id, 'c1'), n2 = getNode(c.id, 'c2');
+          stampR(G, n1, n2, Number(c.props.coilR ?? 70));
+          const on = Math.abs(curV(n1) - curV(n2)) >= 3.0;
+          stampR(G, getNode(c.id, 'com'), getNode(c.id, 'no'), on ? 0.05 : 1e8);
+          stampR(G, getNode(c.id, 'com'), getNode(c.id, 'nc'), on ? 1e8 : 0.05);
+          break;
+        }
+        case 'lm35': {
+          const nGnd = getNode(c.id, 'gnd');
+          const vcc = curV(getNode(c.id, 'vcc')) - curV(nGnd);
+          if (vcc > 3) {
+            const vOut = Math.max(0, Math.min(vcc, env.temperatureC * 0.01));
+            stampV(G, I, getNode(c.id, 'out'), nGnd, vOut, 50);
+          }
+          break;
+        }
+        case 'buzzer_pass':
+        case 'speaker_8ohm':
+        case 'siren_alarm': {
+          const r = c.type === 'speaker_8ohm' ? 8 : 220;
+          stampR(G, getNode(c.id, 'pos'), getNode(c.id, 'neg'), r);
+          break;
+        }
+        case 'tt_motor':
+        case 'vib_motor':
+        case 'solenoid':
+        case 'water_pump': {
+          stampR(G, getNode(c.id, 'a'), getNode(c.id, 'b'), Number(c.props.resistance ?? 25));
+          break;
+        }
+        // Energized 5V/3V3/GND rails on all added dev boards
+        case 'unor4':
+        case 'mega':
+        case 'nano':
+        case 'leonardo':
+        case 'micro':
+        case 'promini':
+        case 'due':
+        case 'esp32_s3':
+        case 'esp32_c3':
+        case 'esp8266':
+        case 'd1mini':
+        case 'pico':
+        case 'rpi4':
+        case 'stm32':
+        case 'teensy':
+        case 'microbit': {
+          const nGnd = getNode(c.id, 'GND');
+          if (nGnd >= 0 || true) {
+            const n5 = getNode(c.id, '5V');
+            const n3 = getNode(c.id, '3V3');
+            const nVin = getNode(c.id, 'VIN');
+            const nVbus = getNode(c.id, 'VBUS');
+            const nVcc = getNode(c.id, 'VCC');
+            if (n5 >= 0) stampV(G, I, n5, nGnd, 5.0, 0.5);
+            if (n3 >= 0) stampV(G, I, n3, nGnd, 3.3, 0.5);
+            if (nVin >= 0) stampV(G, I, nVin, nGnd, 5.0, 0.5);
+            if (nVbus >= 0) stampV(G, I, nVbus, nGnd, 5.0, 0.5);
+            if (nVcc >= 0) stampV(G, I, nVcc, nGnd, Number(c.props.logicV ?? 5.0), 0.5);
+          }
+          break;
+        }
         default:
           break;
       }
@@ -598,7 +805,7 @@ export function solveCircuitStep(
   let totalPowerW = 0;
 
   for (const c of components) {
-    if (c.type === 'breadboard_400' || c.type === 'breadboard_830') continue;
+    if (c.type.startsWith('breadboard_')) continue;
     const def = COMP_MAP[c.type];
     if (!def) continue;
 
@@ -662,10 +869,11 @@ export function solveCircuitStep(
       reading.power = Math.abs(vd * cur);
       reading.rpm = vd * 95;
       reading.active = Math.abs(vd) > 0.6;
-    } else if (c.type === 'buzzer') {
+    } else if (c.type === 'buzzer' || c.type === 'buzzer_pass' || c.type === 'speaker_8ohm' || c.type === 'siren_alarm') {
       const vd = pins.pos.voltage - pins.neg.voltage;
+      const r = c.type === 'speaker_8ohm' ? 8 : c.type === 'buzzer' ? 300 : 220;
       reading.voltageDrop = vd;
-      reading.current = vd / 300;
+      reading.current = vd / r;
       reading.active = Math.abs(vd) > 2.0;
     } else if (c.type === 'servo') {
       const vcc = pins.vcc.voltage - pins.gnd.voltage;

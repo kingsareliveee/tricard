@@ -145,7 +145,7 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
 
     // 1. Check all component pins (including wire junction nodes!) by true Euclidean distance
     for (const c of components) {
-      if (c.type === 'breadboard_400' || c.type === 'breadboard_830') continue;
+      if (c.type.startsWith('breadboard_')) continue;
       const def = COMP_MAP[c.type];
       if (!def) continue;
       const r = simSnapshot?.components?.[c.id];
@@ -169,7 +169,7 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
 
     // 2. Check all breadboard holes by true Euclidean distance (exact same pool!)
     for (const c of components) {
-      if (c.type !== 'breadboard_400' && c.type !== 'breadboard_830') continue;
+      if (!c.type.startsWith('breadboard_')) continue;
       const lx = gx - c.x;
       const ly = gy - c.y;
       const holes = getCachedBreadboardHoles(c.type);
@@ -466,10 +466,11 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
     };
 
     // ==================== BREADBOARD ====================
-    if (c.type === 'breadboard_400' || c.type === 'breadboard_830') {
+    if (c.type.startsWith('breadboard_')) {
       const cols = getBreadboardCols(c.type);
+      const is170 = c.type === 'breadboard_170';
       const bodyW = (cols + 3) * P;
-      const bodyH = 20 * P;
+      const bodyH = is170 ? 18 * P : 20 * P;
       const holes = getCachedBreadboardHoles(c.type);
       const bg = String(c.props.color ?? '#f2f0ea');
       const isDark = bg === '#22252e';
@@ -833,12 +834,38 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
         </g>
       );
     } else {
-      const w = (def?.width ?? 3) * P;
-      const h = (def?.height ?? 3) * P;
+      const w = Math.max(2, def?.width ?? 3) * P;
+      const h = Math.max(1.6, def?.height ?? 3) * P;
+      const cat = def?.category;
+      const fill =
+        cat === 'Microcontrollers'
+          ? (c.type.startsWith('rpi') ? '#15803d' : c.type.startsWith('stm32') || c.type.startsWith('pico') ? '#1e3a8a' : c.type.startsWith('esp') || c.type === 'd1mini' ? '#181a24' : '#0e6b74')
+          : cat === 'Displays'
+            ? (c.type === 'lcd1602' ? '#14532d' : '#11141d')
+            : cat === 'Drivers'
+              ? (c.type === 'l298n' ? '#7f1d1d' : '#1e3a8a')
+              : cat === 'Sensor' ? '#172554'
+                : c.type === 'relay' ? '#1d4ed8'
+                  : cat === 'Stimuli' ? '#312e81'
+                    : cat === 'Electromechanical' ? (c.type === 'tt_motor' ? '#a16207' : '#33384a')
+                      : '#1e212b';
+      const stroke = cat === 'Microcontrollers' ? '#5eead4' : cat === 'Displays' ? '#38bdf8' : '#4b5563';
+      const scrFill = c.type === 'oled_1306' ? '#0ea5e9' : c.type === 'matrix8x8' || c.type === 'seg7_4' ? '#dc2626' : '#4ade80';
       body = (
         <g>
-          <rect x={0} y={0} width={w} height={h} rx={6} fill="#1e212b" stroke="#3f4354" strokeWidth={1.3} />
-          <text x={w / 2} y={h / 2 + 4} fontSize={10} fontFamily="JetBrains Mono, monospace" fill="#e5e7eb" textAnchor="middle">
+          <rect x={2} y={4} width={w} height={h} rx={5} fill="rgba(0,0,0,0.32)" pointerEvents="none" />
+          <rect x={0} y={0} width={w} height={h} rx={5} fill={fill} stroke={stroke} strokeWidth={1.3} />
+          {cat === 'Microcontrollers' && (
+            <>
+              <rect x={-4} y={h * 0.22} width={22} height={Math.min(26, h * 0.28)} rx={2} fill="#cbd5e1" stroke="#64748b" />
+              <rect x={w * 0.42} y={h * 0.36} width={Math.min(48, w * 0.36)} height={Math.min(28, h * 0.28)} rx={2} fill="#0f1117" stroke="#475569" />
+              <circle cx={w * 0.24} cy={h * 0.78} r={3.5} fill="#22c55e" />
+            </>
+          )}
+          {cat === 'Displays' && (
+            <rect x={6} y={6} width={w - 12} height={h - 18} rx={3} fill={scrFill} fillOpacity={0.28} stroke={scrFill} strokeWidth={1} />
+          )}
+          <text x={w / 2} y={h / 2 + 3.5} fontSize={Math.max(8, Math.min(12, w / 6))} fontFamily="JetBrains Mono, monospace" fontWeight={700} fill="#f8fafc" textAnchor="middle">
             {def?.shortName ?? c.type}
           </text>
         </g>

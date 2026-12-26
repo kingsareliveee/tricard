@@ -33,7 +33,9 @@ export const BREADBOARD_ROWS_TOP = ['a', 'b', 'c', 'd', 'e'] as const;
 export const BREADBOARD_ROWS_BOT = ['f', 'g', 'h', 'i', 'j'] as const;
 
 export function getBreadboardCols(type: string): number {
-  return type === 'breadboard_830' ? 63 : 30;
+  if (type === 'breadboard_830') return 63;
+  if (type === 'breadboard_170') return 17;
+  return 30;
 }
 
 /**
@@ -54,8 +56,8 @@ export function getBreadboardHoles(type: string): BreadboardHole[] {
 
   for (let c = 1; c <= cols; c++) {
     const dx = c + 1;
-    // Top power rails
-    if (isPowerCol(c)) {
+    // Top & bottom power rails (170-pt mini breadboards have terminal strips only)
+    if (type !== 'breadboard_170' && isPowerCol(c)) {
       const seg = cols === 63 && c > 32 ? 'R' : 'L';
       holes.push({ pinId: `tp_${c}`, label: `TOP+ ${c}`, dx, dy: BREADBOARD_ROW_Y.tp, stripId: `tp_${seg}`, isPower: 'pos' });
       holes.push({ pinId: `tn_${c}`, label: `TOP- ${c}`, dx, dy: BREADBOARD_ROW_Y.tn, stripId: `tn_${seg}`, isPower: 'neg' });

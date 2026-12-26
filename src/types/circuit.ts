@@ -12,7 +12,10 @@ export type ComponentCategory =
   | 'Outputs'
   | 'Inputs'
   | 'Sensor'
-  | 'Robotics';
+  | 'Stimuli'
+  | 'Robotics'
+  | 'Mechanical'
+  | 'Measurement';
 
 export type SimSupport = 'simulated' | 'behavioral' | 'visual';
 
