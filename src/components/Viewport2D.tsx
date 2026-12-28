@@ -190,21 +190,24 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
     return best;
   };
 
-  // Compute viewBox
+  // CRITICAL: Lock editor viewBox to a stable fixed workspace origin so adding/moving/wiring
+  // components NEVER jumps, shrinks, or shifts the canvas! Only auto-fit thumbnails/demos (`fitView`).
+  const FIXED_EDITOR_BOUNDS = { x: -4, y: -5, w: 48, h: 32 };
   const bounds = useMemo(() => {
+    if (!fitView) return FIXED_EDITOR_BOUNDS;
     if (components.length === 0) return { x: -4, y: -4, w: 42, h: 28 };
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const c of components) {
       const def = COMP_MAP[c.type];
-      const w = c.type === 'breadboard_830' ? 66 : c.type === 'breadboard_400' ? 33 : (def?.width ?? 3);
+      const w = c.type === 'breadboard_830' ? 66 : c.type === 'breadboard_400' ? 33 : c.type === 'breadboard_170' ? 19 : (def?.width ?? 3);
       const h = c.type.startsWith('breadboard_') ? 20 : (def?.height ?? 3);
       minX = Math.min(minX, c.x);
       minY = Math.min(minY, c.y);
       maxX = Math.max(maxX, c.x + w);
       maxY = Math.max(maxY, c.y + h);
     }
-    const padX = fitView ? 3 : 6;
-    const padY = fitView ? 2.2 : 4;
+    const padX = 3;
+    const padY = 2.2;
     return {
       x: minX - padX,
       y: minY - padY,
@@ -435,14 +438,17 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
     }
   };
 
-  // Sort breadboards behind everything else
+  // Sort layering strictly: Breadboards (0) -> Regular Components (1) -> Junction Nodes (rendered ON TOP of wires!)
   const sortedComps = useMemo(() => {
-    return [...components].sort((a, b) => {
-      const ab = a.type.startsWith('breadboard_') ? 0 : 1;
-      const bb = b.type.startsWith('breadboard_') ? 0 : 1;
-      return ab - bb;
-    });
+    return components
+      .filter((c) => c.type !== 'junction')
+      .sort((a, b) => {
+        const ab = a.type.startsWith('breadboard_') ? 0 : 1;
+        const bb = b.type.startsWith('breadboard_') ? 0 : 1;
+        return ab - bb;
+      });
   }, [components]);
+  const junctionComps = useMemo(() => components.filter((c) => c.type === 'junction'), [components]);
 
   const renderComponent = (c: CircuitComponent) => {
     const reading = simSnapshot?.components?.[c.id];
@@ -743,16 +749,10 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
           <rect x={3 * P - 20} y={-6} width={4} height={12} fill="#d4d4d8" />
         </g>
       );
-    } else if (['ne555', 'sn74ls161', 'lm358', 'logic_nand', 'logic_not', 'l293d'].includes(c.type)) {
-      const is16 = c.type === 'sn74ls161' || c.type === 'l293d';
-      const cols = is16 ? 8 : 4;
+    } else if (['ne555', 'sn74ls161', 'lm358', 'lm324', 'ua741', 'tl071', 'tl072', 'tl074', 'ne5532', 'op07', 'mcp6002', 'lm301', 'lm833', 'lm339', 'lm311', 'lm393', 'lm386', 'logic_nand', 'logic_not', 'l293d'].includes(c.type)) {
+      const cols = Math.max(4, def?.width ?? 4);
       const w = (cols - 0.15) * P;
-      const txt =
-        c.type === 'ne555' ? 'NE555P' :
-        c.type === 'sn74ls161' ? 'SN74LS161' :
-        c.type === 'lm358' ? 'LM358' :
-        c.type === 'logic_nand' ? '74HC00' :
-        c.type === 'logic_not' ? '74HC04' : 'L293D';
+      const txt = def?.shortName ?? c.type.toUpperCase();
       body = (
         <g>
           {Array.from({ length: cols }, (_, i) => (
@@ -763,7 +763,7 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
           ))}
           <rect x={-4} y={4} width={w} height={3 * P - 8} rx={3} fill="#1c1d24" stroke="#474a59" strokeWidth={1.2} />
           <path d={`M -4 ${1.5 * P - 6} A 6 6 0 0 1 -4 ${1.5 * P + 6}`} fill="#323542" />
-          <text x={(cols - 1) * P * 0.5} y={1.5 * P + 4} fontSize={is16 ? 11 : 10} fontFamily="JetBrains Mono, monospace" fontWeight={600} fill="#e5e7eb" textAnchor="middle">
+          <text x={(cols - 1) * P * 0.5} y={1.5 * P + 4} fontSize={cols >= 7 ? 11 : 10} fontFamily="JetBrains Mono, monospace" fontWeight={600} fill="#e5e7eb" textAnchor="middle">
             {txt}
           </text>
         </g>
@@ -971,8 +971,8 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
                 const cr = containerRef.current?.getBoundingClientRect();
                 setWireCtx({
                   wireId: w.id,
-                  gx: Math.round(gx * 2) / 2,
-                  gy: Math.round(gy * 2) / 2,
+                  gx,
+                  gy,
                   sx: cr ? e.clientX - cr.left : e.clientX,
                   sy: cr ? e.clientY - cr.top : e.clientY,
                 });
@@ -1063,6 +1063,9 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
             <text x={2} y={1} fontSize={10} fontFamily="Inter, sans-serif" fill="#f5f5f7">{a.text}</text>
           </g>
         ))}
+
+        {/* Junction nodes rendered LAST so they always sit cleanly ON TOP of wires & breadboards for effortless clicking! */}
+        {junctionComps.map(renderComponent)}
       </svg>
 
       {/* Live Pin Hover Readout */}

@@ -527,10 +527,10 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
     return { group };
   }
 
-  // ==================== DIP ICs (NE555, SN74LS161, LM358, 74HC00, 74HC04, L293D) ====================
-  if (['ne555', 'sn74ls161', 'lm358', 'logic_nand', 'logic_not', 'l293d'].includes(comp.type)) {
-    const is16 = comp.type === 'sn74ls161' || comp.type === 'l293d';
-    const cols = is16 ? 8 : 4;
+  // ==================== DIP ICs (NE555, SN74LS161, LM324, uA741, TL072, LM358, LM339, 74HC*, L293D) ====================
+  if (['ne555', 'sn74ls161', 'lm358', 'lm324', 'ua741', 'tl071', 'tl072', 'tl074', 'ne5532', 'op07', 'mcp6002', 'lm301', 'lm833', 'lm339', 'lm311', 'lm393', 'lm386', 'logic_nand', 'logic_not', 'l293d'].includes(comp.type)) {
+    const defIC = COMP_MAP[comp.type];
+    const cols = Math.max(4, defIC?.width ?? 4);
     const w = (cols - 0.3) * P;
     const d = 2.6 * P;
     const h = 0.22;
@@ -542,16 +542,11 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
     group.add(chipBody);
 
     // Laser-etched top label
-    const txt =
-      comp.type === 'ne555' ? 'NE555P' :
-      comp.type === 'sn74ls161' ? 'SN74LS161' :
-      comp.type === 'lm358' ? 'LM358' :
-      comp.type === 'logic_nand' ? '74HC00' :
-      comp.type === 'logic_not' ? '74HC04' : 'L293D';
+    const txt = defIC?.shortName ?? comp.type.toUpperCase();
     const lbl = new THREE.Mesh(
       new THREE.PlaneGeometry(w * 0.88, d * 0.62),
       new THREE.MeshBasicMaterial({
-        map: makeLabelTexture(txt, { w: 256, h: 96, bg: 'transparent', fg: '#e5e7eb', font: `600 ${is16 ? 38 : 44}px "JetBrains Mono", monospace` }),
+        map: makeLabelTexture(txt, { w: 256, h: 96, bg: 'transparent', fg: '#e5e7eb', font: `600 ${cols >= 7 ? 38 : 44}px "JetBrains Mono", monospace` }),
         transparent: true,
       })
     );

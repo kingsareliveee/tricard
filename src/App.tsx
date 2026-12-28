@@ -10,7 +10,7 @@ const SimulatorIDE = lazy(() =>
 
 export const App: React.FC = () => {
   const [view, setView] = useState<'home' | 'simulator'>('home');
-  const [project, setProject] = useState<CircuitProject>(() => create555CounterTemplate());
+  const [project, setProject] = useState<CircuitProject>(() => createEmptyProject('Untitled'));
   const [initialViewMode, setInitialViewMode] = useState<'2d' | '3d'>('2d');
   const [initialCat, setInitialCat] = useState<string>('All');
 

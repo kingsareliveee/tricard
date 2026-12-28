@@ -35,7 +35,7 @@ import { PROJECT_TEMPLATES, createEmptyProject } from '../data/templates';
 import { createSimState, solveCircuitStep } from '../sim/mna';
 import { compileArduino, createArduinoState, stepArduino } from '../sim/arduino';
 import { soundEngine } from '../sim/audio';
-import { fmtV, uid } from '../utils/geometry';
+import { computeWirePath, fmtV, getPinWorldPos, uid } from '../utils/geometry';
 import { Viewport2D } from './Viewport2D';
 import { Viewport3D } from './Viewport3D';
 import { InspectorPanel } from './InspectorPanel';
@@ -222,12 +222,13 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
   const handleAddComponent = (type: string) => {
     const def = COMP_MAP[type];
     if (!def) return;
-    // Smart non-overlapping placement: place large boards/displays beside the breadboard,
-    // small parts onto free open workspace coords instead of colliding with NE555/74LS161!
-    const isLarge = def.width >= 6 || def.height >= 6 || def.category === 'Microcontrollers' || def.category === 'Displays';
-    const count = project.components.length;
-    const spawnX = isLarge ? Math.round(35 + (count % 3) * 6) : Math.round(6 + ((count * 3) % 20));
-    const spawnY = isLarge ? Math.round(4 + (count % 2) * 8) : Math.round(-4 + (count % 2) * 30);
+    // Always spawn inside the stable locked workspace view, gently staggered so parts never stack or jump canvas!
+    const existing = project.components.filter((c) => c.type !== 'junction');
+    const col = existing.length % 4;
+    const row = Math.floor(existing.length / 4) % 4;
+    const isBB = type.startsWith('breadboard_');
+    const spawnX = isBB ? 4 : Math.round(8 + col * 8);
+    const spawnY = isBB ? 6 : Math.round(4 + row * 6);
     const newComp: CircuitComponent = {
       id: uid(type.split('_')[0]),
       type,
@@ -334,17 +335,57 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
     if (selectedWireId === id) setSelectedWireId(null);
   };
 
-  const handleAddJunction = (wireId: string, x: number, y: number) => {
+  const handleAddJunction = (wireId: string, clickX: number, clickY: number) => {
     commitChange((p) => {
       const w = p.wires.find((k) => k.id === wireId);
       if (!w) return p;
+      const fromC = p.components.find((c) => c.id === w.from.compId);
+      const toC = p.components.find((c) => c.id === w.to.compId);
+      const p1 = fromC ? getPinWorldPos(fromC, w.from.pinId) : null;
+      const p2 = toC ? getPinWorldPos(toC, w.to.pinId) : null;
+
+      let jx = clickX;
+      let jy = clickY;
+      let bendsA: [number, number][] = [];
+      let bendsB: [number, number][] = [];
+
+      if (p1 && p2) {
+        // Compute exact routed polyline and project click onto the closest segment!
+        const path = computeWirePath(p1, p2, w.bends, { flipBend: w.flipBend, straight: w.straight });
+        let bestSeg = 0;
+        let bestD = Infinity;
+        let bestX = clickX;
+        let bestY = clickY;
+        for (let i = 0; i < path.length - 1; i++) {
+          const [ax, ay] = path[i];
+          const [bx, by] = path[i + 1];
+          const dx = bx - ax, dy = by - ay;
+          const len2 = dx * dx + dy * dy;
+          const t = len2 > 1e-6 ? Math.max(0.05, Math.min(0.95, ((clickX - ax) * dx + (clickY - ay) * dy) / len2)) : 0.5;
+          const px = ax + t * dx;
+          const py = ay + t * dy;
+          const d = Math.hypot(clickX - px, clickY - py);
+          if (d < bestD) {
+            bestD = d;
+            bestSeg = i;
+            bestX = px;
+            bestY = py;
+          }
+        }
+        jx = Math.round(bestX * 4) / 4;
+        jy = Math.round(bestY * 4) / 4;
+        // Preserve exact existing bend vertices on BOTH sides of the split so wire never jumps!
+        bendsA = path.slice(1, bestSeg + 1).filter((q) => Math.hypot(q[0] - jx, q[1] - jy) > 0.15);
+        bendsB = path.slice(bestSeg + 1, path.length - 1).filter((q) => Math.hypot(q[0] - jx, q[1] - jy) > 0.15);
+      }
+
       const jId = uid('junc');
       const jComp: CircuitComponent = {
         id: jId,
         type: 'junction',
         label: 'Junction',
-        x,
-        y,
+        x: jx,
+        y: jy,
         rotation: 0,
         props: { color: w.color },
       };
@@ -354,9 +395,9 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
         to: { compId: jId, pinId: 'j' },
         color: w.color,
         thickness: w.thickness,
-        bends: [],
+        bends: bendsA,
         reverseArrow: w.reverseArrow,
-        straight: w.straight,
+        straight: bendsA.length === 0,
       };
       const wB: CircuitWire = {
         id: uid('w'),
@@ -364,9 +405,9 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
         to: w.to,
         color: w.color,
         thickness: w.thickness,
-        bends: [],
+        bends: bendsB,
         reverseArrow: w.reverseArrow,
-        straight: w.straight,
+        straight: bendsB.length === 0,
       };
       return {
         ...p,
@@ -469,7 +510,13 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
     const list = COMPONENTS.filter((c) => {
       if (activeCat !== 'All' && c.category !== activeCat) return false;
       if (!q) return true;
-      return c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.shortName.toLowerCase().includes(q) ||
+        c.type.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+      );
     });
     const groups: { cat: string; items: typeof COMPONENTS }[] = [];
     for (const item of list) {

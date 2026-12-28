@@ -333,7 +333,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
             <button className="btn-text-subtle" onClick={() => fileInputRef.current?.click()}>
               Import JSON
             </button>
-            <button className="btn-white-pill" onClick={() => onOpenSimulator(create555CounterTemplate(), '3d')}>
+            <button className="btn-white-pill" onClick={() => onOpenSimulator(undefined, '2d')}>
               Open simulator <ArrowUpRight size={14} />
             </button>
           </div>
@@ -353,7 +353,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
               Build circuits, experiment with electronics and prototype robotics in a powerful interactive 3D environment.
             </p>
             <div className="hero-ctas">
-              <button className="btn-lavender-pill" onClick={() => onOpenSimulator(create555CounterTemplate(), '3d')}>
+              <button className="btn-lavender-pill" onClick={() => onOpenSimulator(undefined, '2d')}>
                 Open simulator <ArrowUpRight size={15} />
               </button>
               <button className="btn-dark-pill" onClick={() => scrollTo('categories')}>
@@ -416,7 +416,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
             const info = catCounts[cat];
             if (!info) return null;
             return (
-              <button key={cat} className="cat-card" onClick={() => onOpenSimulator(create555CounterTemplate(), '3d', cat)}>
+              <button key={cat} className="cat-card" onClick={() => onOpenSimulator(undefined, '2d', cat)}>
                 <div className="cat-icon-box">
                   <PartIcon icon={info.icon} size={17} />
                 </div>
@@ -476,7 +476,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
             <button onClick={() => scrollTo('templates')}>Circuit Templates</button>
             <button onClick={() => scrollTo('categories')}>Hardware Library</button>
             <button onClick={() => scrollTo('features')}>Features</button>
-            <button className="footer-launch-link" onClick={() => onOpenSimulator(create555CounterTemplate(), '3d')}>
+            <button className="footer-launch-link" onClick={() => onOpenSimulator(undefined, '2d')}>
               Launch Simulator <Play size={10} />
             </button>
           </div>

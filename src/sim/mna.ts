@@ -650,13 +650,149 @@ export function solveCircuitStep(
           stampR(G, getNode(c.id, 'com'), getNode(c.id, 'nc'), on ? 1e8 : 0.05);
           break;
         }
-        case 'lm35': {
+        case 'lm35':
+        case 'tmp36': {
           const nGnd = getNode(c.id, 'gnd');
           const vcc = curV(getNode(c.id, 'vcc')) - curV(nGnd);
-          if (vcc > 3) {
-            const vOut = Math.max(0, Math.min(vcc, env.temperatureC * 0.01));
-            stampV(G, I, getNode(c.id, 'out'), nGnd, vOut, 50);
+          if (vcc > 2.5) {
+            const base = c.type === 'tmp36' ? 0.5 + env.temperatureC * 0.01 : env.temperatureC * 0.01;
+            stampV(G, I, getNode(c.id, 'out'), nGnd, Math.max(0, Math.min(vcc, base)), 50);
           }
+          break;
+        }
+        // Real quad op-amp simulation (LM324 / TL074 — all 4 channels!)
+        case 'lm324':
+        case 'tl074': {
+          const nVcc = getNode(c.id, 'p4'), nGnd = getNode(c.id, 'p11');
+          const vGnd = curV(nGnd), vcc = curV(nVcc) - vGnd;
+          if (vcc > 2.0) {
+            const gain = Math.min(200, Number(c.props.gain ?? 100000));
+            const chans: [string, string, string][] = [
+              ['p3', 'p2', 'p1'],
+              ['p5', 'p6', 'p7'],
+              ['p10', 'p9', 'p8'],
+              ['p12', 'p13', 'p14'],
+            ];
+            for (const [inp, inn, out] of chans) {
+              const vp = curV(getNode(c.id, inp)) - vGnd;
+              const vn = curV(getNode(c.id, inn)) - vGnd;
+              const vo = Math.max(0.05, Math.min(vcc - 0.15, (vp - vn) * gain + vcc * 0.5));
+              stampV(G, I, getNode(c.id, out), nGnd, vo, 40);
+            }
+          }
+          break;
+        }
+        // Dual DIP-8 op-amps (TL072 / NE5532 / MCP6002 / LM833)
+        case 'tl072':
+        case 'ne5532':
+        case 'mcp6002':
+        case 'lm833': {
+          const nVcc = getNode(c.id, 'p8'), nGnd = getNode(c.id, 'p4');
+          const vGnd = curV(nGnd), vcc = curV(nVcc) - vGnd;
+          if (vcc > 2.0) {
+            const gain = Math.min(200, Number(c.props.gain ?? 100000));
+            for (const [inp, inn, out] of [['p3', 'p2', 'p1'], ['p5', 'p6', 'p7']] as const) {
+              const vp = curV(getNode(c.id, inp)) - vGnd;
+              const vn = curV(getNode(c.id, inn)) - vGnd;
+              const vo = Math.max(0.05, Math.min(vcc - 0.1, (vp - vn) * gain + vcc * 0.5));
+              stampV(G, I, getNode(c.id, out), nGnd, vo, 40);
+            }
+          }
+          break;
+        }
+        // Single DIP-8 op-amps (µA741 / TL071 / OP07 / LM301)
+        case 'ua741':
+        case 'tl071':
+        case 'op07':
+        case 'lm301': {
+          const nVcc = getNode(c.id, 'p7'), nGnd = getNode(c.id, 'p4');
+          const vGnd = curV(nGnd), vcc = curV(nVcc) - vGnd;
+          if (vcc > 2.0) {
+            const gain = Math.min(200, Number(c.props.gain ?? 100000));
+            const vp = curV(getNode(c.id, 'p3')) - vGnd;
+            const vn = curV(getNode(c.id, 'p2')) - vGnd;
+            const vo = Math.max(0.05, Math.min(vcc - 0.15, (vp - vn) * gain + vcc * 0.5));
+            stampV(G, I, getNode(c.id, 'p6'), nGnd, vo, 40);
+          }
+          break;
+        }
+        // Quad & Single Comparators (LM339 / LM311)
+        case 'lm339': {
+          const nVcc = getNode(c.id, 'p3'), nGnd = getNode(c.id, 'p12');
+          const vGnd = curV(nGnd), vcc = curV(nVcc) - vGnd;
+          if (vcc > 2.0) {
+            const chans: [string, string, string][] = [
+              ['p5', 'p4', 'p2'],
+              ['p7', 'p6', 'p1'],
+              ['p9', 'p8', 'p14'],
+              ['p11', 'p10', 'p13'],
+            ];
+            for (const [inp, inn, out] of chans) {
+              const vp = curV(getNode(c.id, inp)) - vGnd;
+              const vn = curV(getNode(c.id, inn)) - vGnd;
+              stampV(G, I, getNode(c.id, out), nGnd, vp >= vn ? vcc : 0.08, 40);
+            }
+          }
+          break;
+        }
+        case 'lm311': {
+          const nVcc = getNode(c.id, 'p8'), nGnd = getNode(c.id, 'p1');
+          const vGnd = curV(nGnd), vcc = curV(nVcc) - vGnd;
+          if (vcc > 2.0) {
+            const vp = curV(getNode(c.id, 'p2')) - vGnd;
+            const vn = curV(getNode(c.id, 'p3')) - vGnd;
+            stampV(G, I, getNode(c.id, 'p7'), nGnd, vp >= vn ? vcc : 0.08, 40);
+          }
+          break;
+        }
+        // Named voltage regulators
+        case 'reg_7809':
+        case 'reg_7812':
+        case 'reg_7905':
+        case 'reg_7912':
+        case 'ams1117_50':
+        case 'mcp1700':
+        case 'xl4015': {
+          const nIn = getNode(c.id, 'in'), nGnd = getNode(c.id, 'gnd'), nOut = getNode(c.id, 'out');
+          const vtarget = Number(c.props.vout ?? 5.0);
+          stampV(G, I, nOut, nGnd, vtarget, 0.5);
+          stampR(G, nIn, nGnd, 2000);
+          break;
+        }
+        // Named rectifier diodes
+        case '1n4001':
+        case '1n4007': {
+          const nA = getNode(c.id, 'a'), nK = getNode(c.id, 'k');
+          const vf = 0.7;
+          if (curV(nA) - curV(nK) >= vf - 0.02) {
+            stampR(G, nA, nK, 4);
+            stampI(I, nK, nA, vf / 4);
+          } else {
+            stampR(G, nA, nK, 1e7);
+          }
+          break;
+        }
+        // Named NPN BJTs
+        case 'bc547': case 'bc548': case 'bc549': case 'bc337': case '2n3904':
+        case 's8050': case 'tip31': case 'tip41': case 'bd139': case '2n3055': {
+          const nB = getNode(c.id, 'b'), nC = getNode(c.id, 'c'), nE = getNode(c.id, 'e');
+          const vbe = curV(nB) - curV(nE);
+          stampR(G, nB, nE, vbe > 0.6 ? 500 : 1e6);
+          stampR(G, nC, nE, vbe > 0.62 ? 8 : 1e7);
+          break;
+        }
+        // Named PNP BJTs
+        case 'bc557': case '2n3906': case 's8550': case 'bd140': case 'tip42': {
+          const nE = getNode(c.id, 'e'), nB = getNode(c.id, 'b'), nC = getNode(c.id, 'c');
+          const veb = curV(nE) - curV(nB);
+          stampR(G, nE, nB, veb > 0.6 ? 500 : 1e6);
+          stampR(G, nE, nC, veb > 0.65 ? 8 : 1e7);
+          break;
+        }
+        // Named N-MOSFETs
+        case 'irfz44n': case 'irf540n': case 'irf3205': case '2n7000': case 'bs170': case 'ao3400': {
+          const nG = getNode(c.id, 'g'), nD = getNode(c.id, 'd'), nS = getNode(c.id, 's');
+          stampR(G, nD, nS, curV(nG) - curV(nS) > Number(c.props.vth ?? 2.5) ? 0.1 : 1e7);
           break;
         }
         case 'buzzer_pass':

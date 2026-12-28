@@ -1,5 +1,6 @@
 import { ComponentCategory, ComponentDef } from '../types/circuit';
 import { EXTENDED_COMPONENTS } from './extendedComponents';
+import { NAMED_COMPONENTS } from './namedComponents';
 
 export const CATEGORIES: ('All' | ComponentCategory)[] = [
   'All',
@@ -998,6 +999,7 @@ export const COMPONENTS: ComponentDef[] = [
     },
   },
   ...EXTENDED_COMPONENTS,
+  ...NAMED_COMPONENTS,
 ];
 
 export const COMP_MAP: Record<string, ComponentDef> = Object.fromEntries(
