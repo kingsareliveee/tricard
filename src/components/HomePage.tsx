@@ -25,6 +25,7 @@ import { useInView } from '../hooks/useInView';
 
 interface HomePageProps {
   onOpenSimulator: (template?: ProjectTemplate, initialViewMode?: '2d' | '3d', focusCategory?: string) => void;
+  onOpenLearn: () => void;
   onImportJson: (file: File) => void;
 }
 
@@ -280,7 +281,7 @@ const TemplateCard: React.FC<{
   );
 });
 
-export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJson }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onOpenLearn, onImportJson }) => {
   const { ref: heroRef, inView: heroInView } = useInView<HTMLElement>('120px', true);
   const heroProject = useMemo(() => create555CounterTemplate(), []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -323,6 +324,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
           </button>
 
           <nav className="home-nav-links">
+            <button onClick={onOpenLearn} style={{ color: 'var(--accent)', fontWeight: 600 }}>Learn from Basic</button>
             <button onClick={() => scrollTo('live-demo')}>Live Demo</button>
             <button onClick={() => scrollTo('templates')}>Templates</button>
             <button onClick={() => scrollTo('categories')}>Components</button>
@@ -356,8 +358,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
               <button className="btn-lavender-pill" onClick={() => onOpenSimulator(undefined, '2d')}>
                 Open simulator <ArrowUpRight size={15} />
               </button>
-              <button className="btn-dark-pill" onClick={() => scrollTo('categories')}>
-                Explore Components
+              <button className="btn-dark-pill" onClick={onOpenLearn}>
+                Learn from Basic
               </button>
               <button className="btn-text-subtle" onClick={() => scrollTo('live-demo')}>
                 See it run
@@ -472,6 +474,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onImportJso
 
           <div className="footer-col">
             <div className="footer-col-title">Platform</div>
+            <button onClick={onOpenLearn}>Learn from Basic</button>
             <button onClick={() => scrollTo('live-demo')}>Live Demo</button>
             <button onClick={() => scrollTo('templates')}>Circuit Templates</button>
             <button onClick={() => scrollTo('categories')}>Hardware Library</button>

@@ -48,6 +48,7 @@ interface SimulatorIDEProps {
   project: CircuitProject;
   onChangeProject: (p: CircuitProject) => void;
   onGoHome: () => void;
+  onOpenLearn?: () => void;
   initialViewMode?: '2d' | '3d';
   initialCategory?: string;
 }
@@ -56,6 +57,7 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
   project,
   onChangeProject,
   onGoHome,
+  onOpenLearn,
   initialViewMode = '2d',
   initialCategory = 'All',
 }) => {
@@ -620,6 +622,16 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
               </div>
             )}
           </div>
+          {onOpenLearn && (
+            <button
+              className="ide-menu-btn"
+              onClick={onOpenLearn}
+              title="Open Learn from Basic guided course"
+              style={{ color: 'var(--accent)' }}
+            >
+              Learn
+            </button>
+          )}
         </div>
 
         {/* Center Editable Title */}

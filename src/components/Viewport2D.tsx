@@ -25,6 +25,7 @@ interface Viewport2DProps {
   simSnapshot: SimSnapshot | null;
   selectedId?: string | null;
   selectedWireId?: string | null;
+  hoveredId?: string | null;
   toolMode?: 'select' | 'wire' | 'annotate';
   activeWireColor?: string;
   activeWireThickness?: number;
@@ -32,6 +33,7 @@ interface Viewport2DProps {
   fitView?: boolean;
   onSelectComp?: (id: string | null) => void;
   onSelectWire?: (id: string | null) => void;
+  onHoverComp?: (id: string | null, clientPos?: { x: number; y: number }) => void;
   onMoveComp?: (id: string, x: number, y: number) => void;
   onCommitMove?: () => void;
   onAddWire?: (from: WireEndpoint, to: WireEndpoint, bends: [number, number][]) => void;
@@ -83,6 +85,7 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
   simSnapshot,
   selectedId,
   selectedWireId,
+  hoveredId,
   toolMode = 'select',
   activeWireColor = '#b78aff',
   activeWireThickness = 2,
@@ -90,6 +93,7 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
   fitView = false,
   onSelectComp,
   onSelectWire,
+  onHoverComp,
   onMoveComp,
   onCommitMove,
   onAddWire,
@@ -482,7 +486,13 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
       const isDark = bg === '#22252e';
 
       return (
-        <g key={c.id} transform={`translate(${tx},${ty}) rotate(${c.rotation})`}>
+        <g
+          key={c.id}
+          transform={`translate(${tx},${ty}) rotate(${c.rotation})`}
+          onPointerEnter={(e) => onHoverComp?.(c.id, { x: e.clientX, y: e.clientY })}
+          onPointerMove={(e) => onHoverComp?.(c.id, { x: e.clientX, y: e.clientY })}
+          onPointerLeave={() => onHoverComp?.(null)}
+        >
           <rect x={3} y={6} width={bodyW} height={bodyH} rx={10} fill="rgba(0,0,0,0.34)" pointerEvents="none" />
           <rect
             x={0}
@@ -877,8 +887,24 @@ const Viewport2DInner: React.FC<Viewport2DProps> = ({
         key={c.id}
         transform={`translate(${tx},${ty}) rotate(${c.rotation})`}
         onPointerDown={startCompDrag}
+        onPointerEnter={(e) => onHoverComp?.(c.id, { x: e.clientX, y: e.clientY })}
+        onPointerMove={(e) => onHoverComp?.(c.id, { x: e.clientX, y: e.clientY })}
+        onPointerLeave={() => onHoverComp?.(null)}
         style={{ cursor: readOnly ? 'default' : 'grab' }}
       >
+        {hoveredId === c.id && !isSel && (
+          <rect
+            x={-6}
+            y={-6}
+            width={Math.max(2, (def?.width ?? 3)) * P + 12}
+            height={Math.max(1, (def?.height ?? 2)) * P + 12}
+            rx={6}
+            fill="rgba(56,189,248,0.09)"
+            stroke="#38bdf8"
+            strokeWidth={1.6}
+            pointerEvents="none"
+          />
+        )}
         {isSel && (
           <rect
             x={-7}

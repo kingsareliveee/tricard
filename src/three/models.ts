@@ -132,18 +132,21 @@ const metalMat = new THREE.MeshStandardMaterial({
   metalness: 0.88,
   roughness: 0.24,
 });
+metalMat.userData = { shared: true };
 
 const darkPlasticMat = new THREE.MeshStandardMaterial({
   color: 0x1b1d24,
   metalness: 0.08,
   roughness: 0.56,
 });
+darkPlasticMat.userData = { shared: true };
 
 const copperMat = new THREE.MeshStandardMaterial({
   color: 0xd98a5f,
   metalness: 0.82,
   roughness: 0.28,
 });
+copperMat.userData = { shared: true };
 
 function createPinLeg(x: number, z: number, height = 0.22): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, height, 8), metalMat);
@@ -373,8 +376,22 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
     setMeta(group);
     return {
       group,
-      update: (r) => {
-        bodyMat.color.setHex(r?.burned ? 0x2f2924 : 0xe3c38a);
+      update: (r, c, t) => {
+        const rating = Math.max(0.05, Number(c.props.powerRating ?? 0.25));
+        const heat = Math.min(1, (r?.power ?? 0) / rating);
+        if (r?.burned) {
+          bodyMat.color.setHex(0x2f2924);
+          bodyMat.emissive.setHex(0xef4444);
+          bodyMat.emissiveIntensity = 0.25 + Math.sin(t * 9) * 0.15;
+        } else if (heat > 0.5) {
+          bodyMat.color.setHex(0xe3c38a);
+          bodyMat.emissive.setHex(0xf97316);
+          bodyMat.emissiveIntensity = (heat - 0.5) * 1.4;
+        } else {
+          bodyMat.color.setHex(0xe3c38a);
+          bodyMat.emissive.setHex(0x000000);
+          bodyMat.emissiveIntensity = 0;
+        }
       },
     };
   }
@@ -445,9 +462,35 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
     );
     stripe.position.set(1 * P + 0.19, 0.34, 1 * P);
     group.add(stripe);
+    // Live 3D charge indicator sleeve (grows with stored voltage)
+    const chargeMat = new THREE.MeshBasicMaterial({
+      color: 0xb78aff,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const chargeRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.268, 0.268, 0.5, 24, 1, true),
+      chargeMat
+    );
+    chargeRing.position.set(1 * P, 0.08, 1 * P);
+    chargeRing.scale.y = 0.01;
+    chargeRing.visible = false;
+    group.add(chargeRing);
     group.add(createPinLeg(0, 1, 0.16), createPinLeg(2, 1, 0.16));
     setMeta(group);
-    return { group };
+    return {
+      group,
+      update: (r) => {
+        const v = Math.abs(r?.voltageDrop ?? 0);
+        const frac = Math.min(1, v / 5.0);
+        chargeRing.visible = frac > 0.03;
+        chargeRing.scale.y = Math.max(0.04, frac);
+        chargeRing.position.y = 0.08 + frac * 0.25;
+        chargeMat.opacity = 0.16 + frac * 0.36;
+      },
+    };
   }
 
   // ==================== LED ====================
@@ -474,18 +517,115 @@ export function buildComponent3D(comp: CircuitComponent): BuiltModel3D {
     dome.castShadow = true;
     const halo = new THREE.PointLight(col, 0, 2.2, 2);
     halo.position.set(0.5 * P, 0.48, 1 * P);
-    group.add(base, dome, rim, halo, createPinLeg(0, 1, 0.16), createPinLeg(1, 1, 0.16));
+    const warnMat = new THREE.MeshBasicMaterial({
+      color: 0xf87171,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const warnRing = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 24), warnMat);
+    warnRing.rotation.x = -Math.PI / 2;
+    warnRing.position.set(0.5 * P, 0.06, 1 * P);
+    warnRing.visible = false;
+    group.add(base, dome, rim, halo, warnRing, createPinLeg(0, 1, 0.16), createPinLeg(1, 1, 0.16));
     setMeta(group);
     return {
       group,
-      update: (r, c) => {
+      update: (r, c, t) => {
         const b = r?.brightness ?? 0;
         const color = new THREE.Color(String(c.props.color ?? '#22c55e'));
+        const maxMa = Number(c.props.maxCurrentMa ?? 25);
+        const over = Boolean(r?.burned || r?.warning || Math.abs((r?.current ?? 0) * 1000) > maxMa);
         domeMat.color.copy(r?.burned ? new THREE.Color(0x2a2626) : color);
-        domeMat.emissive.copy(color);
-        domeMat.emissiveIntensity = r?.burned ? 0 : 0.12 + b * 2.4;
-        halo.color.copy(color);
-        halo.intensity = r?.burned ? 0 : b * 2.6;
+        domeMat.emissive.copy(over ? new THREE.Color(0xef4444) : color);
+        domeMat.emissiveIntensity = r?.burned
+          ? 0.45 + Math.sin(t * 12) * 0.25
+          : over
+          ? 1.6 + Math.sin(t * 12) * 0.9
+          : 0.12 + b * 2.4;
+        halo.color.copy(over ? new THREE.Color(0xef4444) : color);
+        halo.intensity = r?.burned ? 0.6 : b * 2.6;
+        warnRing.visible = over;
+        if (over) {
+          const pulse = 1 + Math.sin(t * 10) * 0.18;
+          warnRing.scale.set(pulse, pulse, 1);
+          warnMat.opacity = 0.55 + Math.sin(t * 10) * 0.25;
+        }
+      },
+    };
+  }
+
+  // ==================== INDUCTOR (COPPER WIRE-WOUND COIL) ====================
+  if (comp.type === 'inductor') {
+    const core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.085, 0.56, 18),
+      new THREE.MeshStandardMaterial({ color: 0x262934, roughness: 0.62, metalness: 0.35 })
+    );
+    core.rotation.z = Math.PI / 2;
+    core.position.set(1.5 * P, 0.18, 0);
+    core.castShadow = true;
+
+    const coilPts: THREE.Vector3[] = [];
+    const turns = 7;
+    const samples = 84;
+    for (let i = 0; i <= samples; i++) {
+      const u = i / samples;
+      const angle = u * turns * Math.PI * 2;
+      coilPts.push(
+        new THREE.Vector3(
+          1.5 * P + (u - 0.5) * 0.5,
+          0.18 + Math.sin(angle) * 0.115,
+          Math.cos(angle) * 0.115
+        )
+      );
+    }
+    const coilGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 72, 0.022, 8, false);
+    const coilMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0,
+      roughness: 0.26,
+      metalness: 0.85,
+    });
+    const coil = new THREE.Mesh(coilGeo, coilMat);
+    coil.castShadow = true;
+
+    const fieldMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const fieldRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.012, 8, 32), fieldMat);
+    fieldRing.rotation.y = Math.PI / 2;
+    fieldRing.position.set(1.5 * P, 0.18, 0);
+    fieldRing.visible = false;
+
+    const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 3 * P, 8), metalMat);
+    lead.rotation.z = Math.PI / 2;
+    lead.position.set(1.5 * P, 0.18, 0);
+
+    group.add(core, coil, fieldRing, lead, createPinLeg(0, 0, 0.18), createPinLeg(3, 0, 0.18));
+    setMeta(group);
+    return {
+      group,
+      update: (r, c, t) => {
+        const dcr = Math.max(0.1, Number(c.props.dcr ?? 2.5));
+        const vDiff = r?.pins?.a && r?.pins?.b ? Math.abs(r.pins.a.voltage - r.pins.b.voltage) : 0;
+        const iAbs = r?.current !== undefined ? Math.abs(r.current) : vDiff / dcr;
+        const active = iAbs > 0.005;
+        fieldRing.visible = active;
+        if (active) {
+          const strength = Math.min(1, iAbs / 0.25);
+          coilMat.emissiveIntensity = 0.08 + strength * 0.35;
+          fieldMat.opacity = 0.18 + strength * 0.38;
+          const s = 0.92 + Math.sin(t * 4) * 0.12 * strength;
+          fieldRing.scale.set(s, s, 1);
+        } else {
+          coilMat.emissiveIntensity = 0;
+        }
       },
     };
   }

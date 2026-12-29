@@ -1,0 +1,22 @@
+# Task Checklist: Learn from Basic
+
+- [x] **Task 1: Write spec, plan, and task list**
+  - Files: `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`
+- [x] **Task 2: Define learn types, progress helpers, and failing TDD tests**
+  - Files: `src/types/learn.ts`, `src/utils/learnProgress.ts`, `tests/learn.test.mjs`
+- [x] **Task 3: Author beginner component guides and all 8 circuit-theory levels**
+  - Files: `src/data/componentGuides.ts`, `src/data/learnLevels.ts`, `tests/learn.test.mjs`
+- [x] **Task 4: Upgrade 3D models with teaching elements**
+  - Files: `src/three/models.ts`
+- [x] **Task 5: Add 3D hover picking, current flow, voltage colors, polarity badges, and focus camera (+ 2D hover)**
+  - Files: `src/components/Viewport3D.tsx`, `src/components/Viewport2D.tsx`
+- [x] **Task 6: Build accessible ComponentTooltip card**
+  - Files: `src/components/ComponentTooltip.tsx`
+- [x] **Task 7: Build LearnPage workspace**
+  - Files: `src/components/LearnPage.tsx`
+- [x] **Task 8: Wire routing, navbar entry points, and scoped CSS**
+  - Files: `src/App.tsx`, `src/components/HomePage.tsx`, `src/components/SimulatorIDE.tsx`, `src/styles/theme.css`
+- [x] **Task 9: Audit performance, accessibility, and code quality**
+  - Fixed shared Three.js material disposal guard (`metalMat`/`darkPlasticMat`/`copperMat`), single `localStorage` initialization, and `focusTimerRef` cleanup.
+- [x] **Task 10: Real browser verification and final build**
+  - Verified desktop (1440×900) and mobile (375×812), fixed 5 verified UI bugs (button contrast, tooltip bottom clamping, breadboard-pin voltage-color averaging, polarity badge spacing, dynamic `R1` chip label), re-verified all checks green with `0 console errors, 0 console warnings`.
