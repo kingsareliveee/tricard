@@ -32,6 +32,10 @@ export const BREADBOARD_ROW_Y: Record<string, number> = {
 export const BREADBOARD_ROWS_TOP = ['a', 'b', 'c', 'd', 'e'] as const;
 export const BREADBOARD_ROWS_BOT = ['f', 'g', 'h', 'i', 'j'] as const;
 
+export function isBreadboardType(type: string | undefined): boolean {
+  return type === 'breadboard_170' || type === 'breadboard_400' || type === 'breadboard_830';
+}
+
 export function getBreadboardCols(type: string): number {
   if (type === 'breadboard_830') return 63;
   if (type === 'breadboard_170') return 17;
@@ -96,8 +100,9 @@ export function rotateOffset(dx: number, dy: number, rotation: number): [number,
 }
 
 /** World position (in grid units) of a component pin */
-export function getPinWorldPos(comp: CircuitComponent, pinId: string): [number, number] | null {
-  if (comp.type === 'breadboard_400' || comp.type === 'breadboard_830') {
+export function getPinWorldPos(comp: CircuitComponent | null | undefined, pinId: string): [number, number] | null {
+  if (!comp || !comp.type) return null;
+  if (isBreadboardType(comp.type)) {
     const holes = getCachedBreadboardHoles(comp.type);
     const h = holes.find((x) => x.pinId === pinId);
     if (!h) return null;
@@ -112,8 +117,8 @@ export function getPinWorldPos(comp: CircuitComponent, pinId: string): [number, 
   return [comp.x + rx, comp.y + ry];
 }
 
-export function getComponentPins(comp: CircuitComponent): { pin: PinDef; wx: number; wy: number }[] {
-  if (comp.type === 'breadboard_400' || comp.type === 'breadboard_830') {
+export function getComponentPins(comp: CircuitComponent | null | undefined): { pin: PinDef; wx: number; wy: number }[] {
+  if (!comp || !comp.type || isBreadboardType(comp.type)) {
     return [];
   }
   const def: ComponentDef | undefined = COMP_MAP[comp.type];
@@ -132,7 +137,7 @@ export function getBreadboardStripAt(
   eps = 0.25
 ): { compId: string; stripId: string; holeId: string } | null {
   for (const c of components) {
-    if (c.type !== 'breadboard_400' && c.type !== 'breadboard_830') continue;
+    if (!c || !isBreadboardType(c.type)) continue;
     const holes = getCachedBreadboardHoles(c.type);
     for (const h of holes) {
       const [rx, ry] = rotateOffset(h.dx, h.dy, c.rotation);

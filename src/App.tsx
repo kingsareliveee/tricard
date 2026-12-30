@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { CircuitProject } from './types/circuit';
-import { ProjectTemplate, create555CounterTemplate, createEmptyProject } from './data/templates';
+import { ProjectTemplate, createEmptyProject } from './data/templates';
+import { loadCurrentProject, parseProjectJson } from './utils/projectStorage';
 import { HomePage } from './components/HomePage';
 
 // Lazy-load heavy views so the homepage loads and runs instantly
@@ -31,17 +32,25 @@ export const App: React.FC = () => {
 
   const handleImportJson = (file: File) => {
     file.text().then((txt) => {
-      try {
-        const parsed = JSON.parse(txt) as CircuitProject;
-        if (parsed.components && parsed.wires) {
-          setProject(parsed);
-          setInitialViewMode('2d');
-          setView('simulator');
-        }
-      } catch {
+      const parsed = parseProjectJson(txt);
+      if (parsed) {
+        setProject(parsed);
+        setInitialViewMode('2d');
+        setView('simulator');
+        window.scrollTo(0, 0);
+      } else {
         alert('Could not parse JSON file as a TRICARD V4 project.');
       }
     });
+  };
+
+  const handleResumeLast = () => {
+    const saved = loadCurrentProject();
+    if (!saved) return;
+    setProject(saved);
+    setInitialViewMode('2d');
+    setView('simulator');
+    window.scrollTo(0, 0);
   };
 
   const handleOpenLearn = () => {
@@ -50,11 +59,16 @@ export const App: React.FC = () => {
   };
 
   if (view === 'home') {
+    const lastProject = loadCurrentProject();
+    const hasResume = Boolean(
+      lastProject && (lastProject.components.length > 0 || lastProject.wires.length > 0)
+    );
     return (
       <HomePage
         onOpenSimulator={handleOpenSimulator}
         onOpenLearn={handleOpenLearn}
         onImportJson={handleImportJson}
+        onResumeProject={hasResume ? handleResumeLast : undefined}
       />
     );
   }

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   ChevronDown,
   Code2,
   FolderOpen,
@@ -14,8 +15,10 @@ import {
   Printer,
   RotateCcw,
   RotateCw,
+  Save,
   Search,
   Spline,
+  Trash2,
   Type,
   Volume2,
   VolumeX,
@@ -36,13 +39,18 @@ import { createSimState, solveCircuitStep } from '../sim/mna';
 import { compileArduino, createArduinoState, stepArduino } from '../sim/arduino';
 import { soundEngine } from '../sim/audio';
 import { computeWirePath, fmtV, getPinWorldPos, uid } from '../utils/geometry';
+import {
+  deleteSavedProject,
+  listSavedProjects,
+  parseProjectJson,
+  saveCurrentProject,
+  saveProjectToLibrary,
+} from '../utils/projectStorage';
 import { Viewport2D } from './Viewport2D';
 import { Viewport3D } from './Viewport3D';
 import { InspectorPanel } from './InspectorPanel';
 import { AnalysisPanel } from './AnalysisPanel';
 import { PartIcon } from './PartIcon';
-
-const STORAGE_KEY = 'tricard_v4_project';
 
 interface SimulatorIDEProps {
   project: CircuitProject;
@@ -78,6 +86,10 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
   const [soundOn, setSoundOn] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
+  const [savedProjects, setSavedProjects] = useState<CircuitProject[]>(() => listSavedProjects());
+  const [justSaved, setJustSaved] = useState(false);
+  const savedTimerRef = useRef<number | null>(null);
   const [bottomTab, setBottomTab] = useState<'analysis' | 'code' | 'assistant'>('analysis');
   const [camReset, setCamReset] = useState(0);
   const [clipboard, setClipboard] = useState<CircuitComponent | null>(null);
@@ -101,14 +113,51 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
   const importRef = useRef<HTMLInputElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-save to localStorage
+  // Auto-save active draft to localStorage
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...project, updatedAt: Date.now() }));
-    } catch {
-      // ignore quota
-    }
+    saveCurrentProject(project);
   }, [project]);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current !== null) window.clearTimeout(savedTimerRef.current);
+    };
+  }, []);
+
+  const flashSaved = useCallback(() => {
+    setJustSaved(true);
+    if (savedTimerRef.current !== null) window.clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = window.setTimeout(() => {
+      setJustSaved(false);
+      savedTimerRef.current = null;
+    }, 1800);
+  }, []);
+
+  const handleSaveProject = useCallback(() => {
+    const next = saveProjectToLibrary(projRef.current);
+    setSavedProjects(next);
+    flashSaved();
+  }, [flashSaved]);
+
+  const handleSaveAsCopy = useCallback(() => {
+    const current = projRef.current;
+    const rawName = window.prompt('Save project copy as:', `${current.name} Copy`);
+    if (!rawName || !rawName.trim()) return;
+    const copy: CircuitProject = {
+      ...structuredClone(current),
+      id: uid('proj'),
+      name: rawName.trim(),
+      updatedAt: Date.now(),
+    };
+    const next = saveProjectToLibrary(copy);
+    setSavedProjects(next);
+    onChangeProject(copy);
+    flashSaved();
+  }, [onChangeProject, flashSaved]);
+
+  const handleDeleteSaved = useCallback((id: string) => {
+    setSavedProjects(deleteSavedProject(id));
+  }, []);
 
   // Compile Arduino sketch whenever project switches to one with Arduino Uno
   useEffect(() => {
@@ -480,7 +529,10 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSaveProject();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) handleRedo(); else handleUndo();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
@@ -504,7 +556,7 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, selectedWireId, clipboard, handleUndo, handleRedo]);
+  }, [selectedId, selectedWireId, clipboard, handleUndo, handleRedo, handleSaveProject]);
 
   // Filtered component list grouped by category
   const groupedParts = useMemo(() => {
@@ -543,15 +595,14 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
         style={{ display: 'none' }}
         onChange={(e) => {
           const f = e.target.files?.[0];
+          e.target.value = '';
           if (!f) return;
           f.text().then((txt) => {
-            try {
-              const parsed = JSON.parse(txt) as CircuitProject;
-              if (parsed.components && parsed.wires) {
-                onChangeProject(parsed);
-                handleResetSim();
-              }
-            } catch {
+            const parsed = parseProjectJson(txt);
+            if (parsed) {
+              onChangeProject(parsed);
+              handleResetSim();
+            } else {
               alert('Invalid TRICARD JSON project file.');
             }
           });
@@ -576,6 +627,9 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
             {openMenu === 'file' && (
               <div className="ide-dropdown">
                 <button onClick={() => { onChangeProject(createEmptyProject()); handleResetSim(); setOpenMenu(null); }}>New Blank Project</button>
+                <button onClick={() => { handleSaveProject(); setOpenMenu(null); }}><span>Save Project</span><kbd>Ctrl+S</kbd></button>
+                <button onClick={() => { handleSaveAsCopy(); setOpenMenu(null); }}>Save As Copy...</button>
+                <button onClick={() => { setSavedProjects(listSavedProjects()); setShowSaved(true); setOpenMenu(null); }}><span>Saved Projects...</span><span className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>{savedProjects.length}</span></button>
                 <button onClick={() => { setShowTemplates(true); setOpenMenu(null); }}>Load Template...</button>
                 <button onClick={() => { importRef.current?.click(); setOpenMenu(null); }}>Import JSON...</button>
                 <div className="dd-sep" />
@@ -661,6 +715,14 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
           </select>
           <button className={`btn-pause ${running ? '' : 'paused'}`} onClick={() => setRunning((r) => !r)}>
             {running ? <><Pause size={12} /> Pause</> : <><Play size={12} /> Run</>}
+          </button>
+          <button
+            className={`btn-top-ghost ${justSaved ? 'active' : ''}`}
+            onClick={handleSaveProject}
+            title="Save project locally (Ctrl+S)"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+          >
+            {justSaved ? <><Check size={12} /> Saved</> : <><Save size={12} /> Save</>}
           </button>
           <button className="btn-top-ghost" onClick={handleResetSim}>Reset</button>
           <button
@@ -755,7 +817,10 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
                 ))}
               </div>
 
-              <div className="left-footer">
+              <div className="left-footer" style={{ display: 'flex', gap: 6 }}>
+                <button className="left-footer-btn" onClick={() => { setSavedProjects(listSavedProjects()); setShowSaved(true); }}>
+                  <Save size={13} /> Saved ({savedProjects.length})
+                </button>
                 <button className="left-footer-btn" onClick={() => setShowTemplates(true)}>
                   <FolderOpen size={13} /> Templates ({PROJECT_TEMPLATES.length})
                 </button>
@@ -934,6 +999,71 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
         />
       </div>
 
+      {/* SAVED PROJECTS MODAL */}
+      {showSaved && (
+        <div className="modal-backdrop" onClick={() => setShowSaved(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div style={{ fontWeight: 600, fontSize: 15 }}>Saved Projects (Local Browser)</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  className="btn-top-ghost active"
+                  onClick={handleSaveProject}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                >
+                  <Save size={12} /> Save Current
+                </button>
+                <button onClick={() => setShowSaved(false)} style={{ color: 'var(--muted)', fontSize: 18 }}>×</button>
+              </div>
+            </div>
+            <div className="modal-body">
+              {savedProjects.length === 0 ? (
+                <div style={{ color: 'var(--muted)', fontSize: 12.5, padding: '18px 0', textAlign: 'center' }}>
+                  No saved projects yet. Click <b>Save Current</b> or press <kbd>Ctrl+S</kbd> to save this circuit in your browser.
+                </div>
+              ) : (
+                <div className="card-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
+                  {savedProjects.map((sp) => (
+                    <div key={sp.id} className="eng-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, cursor: 'default' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChangeProject(structuredClone(sp));
+                          simStateRef.current = createSimState();
+                          setSamples([]);
+                          setSelectedId(null);
+                          setSelectedWireId(null);
+                          setShowSaved(false);
+                        }}
+                        style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}
+                      >
+                        <div className="eng-card-title">{sp.name}</div>
+                        <div className="eng-card-desc">
+                          {sp.components.length} parts · {sp.wires.length} wires
+                        </div>
+                      </button>
+                      <div className="eng-card-meta" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span className="pill-tag mono">
+                          {new Date(sp.updatedAt).toLocaleString()}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSaved(sp.id)}
+                          title={`Delete ${sp.name}`}
+                          style={{ color: 'var(--muted)', padding: 4 }}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TEMPLATES MODAL */}
       {showTemplates && (
         <div className="modal-backdrop" onClick={() => setShowTemplates(false)}>
@@ -980,6 +1110,7 @@ export const SimulatorIDE: React.FC<SimulatorIDEProps> = ({
             </div>
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12.5 }}>
               {[
+                ['Ctrl+S', 'Save project locally'],
                 ['Space', 'Pause / Resume simulation'],
                 ['R', 'Rotate selected component 90°'],
                 ['Del / Backspace', 'Delete selected component or wire'],

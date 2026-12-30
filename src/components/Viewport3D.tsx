@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
@@ -190,6 +190,7 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
   cameraResetTrigger = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [webglError, setWebglError] = useState<string | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -255,7 +256,14 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
     }
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: heroMode, powerPreference: 'high-performance' });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: heroMode, powerPreference: 'high-performance' });
+    } catch {
+      setWebglError('WebGL is unavailable in this browser or GPU context. Switch to 2D view to keep editing.');
+      return;
+    }
+    setWebglError(null);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(el.clientWidth, el.clientHeight);
     renderer.shadowMap.enabled = true;
@@ -264,6 +272,16 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
     renderer.toneMappingExposure = 1.08;
     el.innerHTML = '';
     el.appendChild(renderer.domElement);
+
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault();
+      setWebglError('3D WebGL context was lost. Switch back to 2D or reload to restore it.');
+    };
+    const onContextRestored = () => {
+      setWebglError(null);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -574,6 +592,8 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
       renderer.domElement.removeEventListener('pointerup', handleUp);
       renderer.domElement.removeEventListener('pointermove', handleMove);
       renderer.domElement.removeEventListener('pointerleave', handleLeave);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
 
       for (const m of modelsRef.current.values()) disposeObject3D(m.group);
       modelsRef.current.clear();
@@ -620,7 +640,7 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
     const scene = sceneRef.current;
     if (!scene) return;
 
-    const currentIds = new Set(components.map((c) => c.id));
+    const currentIds = new Set(components.filter((c) => c && c.id).map((c) => c.id));
     for (const [id, m] of modelsRef.current.entries()) {
       if (!currentIds.has(id)) {
         scene.remove(m.group);
@@ -630,14 +650,16 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
     }
 
     for (const c of components) {
+      if (!c || !c.type) continue;
       let existing = modelsRef.current.get(c.id);
-      const sig = JSON.stringify({ t: c.type, r: c.props.resistance, col: c.props.color, code: c.props.code });
+      const props = c.props ?? {};
+      const sig = JSON.stringify({ t: c.type, r: props.resistance, col: props.color, code: props.code });
       if (!existing || existing.group.userData.sig !== sig) {
         if (existing) {
           scene.remove(existing.group);
           disposeObject3D(existing.group);
         }
-        existing = buildComponent3D(c);
+        existing = buildComponent3D({ ...c, props });
         existing.group.userData.sig = sig;
         scene.add(existing.group);
         modelsRef.current.set(c.id, existing);
@@ -689,8 +711,9 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
     const nextTracks: WireAnimTrack[] = [];
 
     for (const w of wires) {
-      const cFrom = components.find((c) => c.id === w.from.compId);
-      const cTo = components.find((c) => c.id === w.to.compId);
+      if (!w?.from?.compId || !w?.to?.compId) continue;
+      const cFrom = components.find((c) => c && c.id === w.from.compId);
+      const cTo = components.find((c) => c && c.id === w.to.compId);
       if (!cFrom || !cTo) continue;
       const pFrom = getPinWorldPos(cFrom, w.from.pinId);
       const pTo = getPinWorldPos(cTo, w.to.pinId);
@@ -749,10 +772,30 @@ const Viewport3DInner: React.FC<Viewport3DProps> = ({
 
   return (
     <div
-      ref={containerRef}
       style={{ width: '100%', height: '100%', position: 'relative', cursor: heroMode ? 'grab' : 'default' }}
       aria-label="Interactive 3D WebGL Circuit Viewport"
-    />
+    >
+      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      {webglError && (
+        <div
+          role="alert"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+            background: '#0a0b10',
+            color: '#e5e7eb',
+            textAlign: 'center',
+            fontSize: 13,
+          }}
+        >
+          {webglError}
+        </div>
+      )}
+    </div>
   );
 };
 

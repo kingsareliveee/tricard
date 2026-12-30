@@ -27,6 +27,7 @@ interface HomePageProps {
   onOpenSimulator: (template?: ProjectTemplate, initialViewMode?: '2d' | '3d', focusCategory?: string) => void;
   onOpenLearn: () => void;
   onImportJson: (file: File) => void;
+  onResumeProject?: () => void;
 }
 
 /** Isolated Hero wave SVG so rAF never re-renders React */
@@ -281,7 +282,7 @@ const TemplateCard: React.FC<{
   );
 });
 
-export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onOpenLearn, onImportJson }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onOpenLearn, onImportJson, onResumeProject }) => {
   const { ref: heroRef, inView: heroInView } = useInView<HTMLElement>('120px', true);
   const heroProject = useMemo(() => create555CounterTemplate(), []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -332,6 +333,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSimulator, onOpenLearn
           </nav>
 
           <div className="home-nav-actions">
+            {onResumeProject && (
+              <button className="btn-text-subtle" onClick={onResumeProject}>
+                Resume Last
+              </button>
+            )}
             <button className="btn-text-subtle" onClick={() => fileInputRef.current?.click()}>
               Import JSON
             </button>
